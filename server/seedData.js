@@ -1,0 +1,121 @@
+const initialProducts = [
+  {
+    title: "HostPanel",
+    slug: "hostpanel",
+    description:
+      "Lightweight, fast hosting control panel designed for Ubuntu servers and Raspberry Pi single-board computers. Manage Nginx virtual hosts, automated Let's Encrypt SSL certificates, domain routing, and system health with zero bloat.",
+    category: "cloud",
+    status: "v1.2.2 Live",
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="16" y2="18"></line></svg>`,
+    iconPath: "",
+    tags: ["Ubuntu Linux", "Raspberry Pi", "Nginx Engine", "Auto SSL"],
+    keywords: ["hostpanel", "hosting", "panel", "server", "ubuntu", "linux", "raspberry", "pi", "nginx", "ssl", "letsencrypt"],
+    platformMeta: "Self-Hosted Linux",
+    link: "#",
+    linkText: "Explore HostPanel",
+    cardStyleClass: "card-hostpanel",
+    isFeatured: true,
+    order: 1,
+  },
+  {
+    title: "OutSystems DevTools",
+    slug: "outsystems-devtools",
+    description:
+      "The ultimate inspection and debugging extension for OutSystems 11 Reactive Web & Mobile applications. Inspect React component trees, track live variable state diffs in real time, intercept server actions via CDP, and manage local storage.",
+    category: "extension",
+    status: "v3.3.0 Live",
+    iconPath: "/assets/icons/icon128.png",
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
+    tags: ["OutSystems 11", "Widget Inspector", "Live Watchers", "CDP Network"],
+    keywords: ["outsystems", "devtools", "chrome", "extension", "react", "fiber", "watchers", "cdp", "inspection", "os11", "localdb", "clientvars"],
+    platformMeta: "Chrome Extension",
+    link: "/app/outsystems-devtool/",
+    linkText: "Explore DevTools",
+    cardStyleClass: "card-osdevtools",
+    isFeatured: true,
+    order: 2,
+  },
+  {
+    title: "Tripwire Testing",
+    slug: "tripwire-testing",
+    description:
+      "Automated browser testing and network assertion extension built for QA engineers and web developers. Capture edge-case network payloads, validate live DOM state transitions, and flag regression breakages instantly.",
+    category: "extension",
+    status: "Live Beta",
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+    iconPath: "",
+    tags: ["Automated QA", "Network Assertions", "DOM Verification", "Regression Checks"],
+    keywords: ["tripwire", "testing", "chrome", "extension", "qa", "automated", "network", "assertion", "browser", "regression"],
+    platformMeta: "Chrome Extension",
+    link: "#",
+    linkText: "Install Extension",
+    cardStyleClass: "card-tripwire",
+    isFeatured: true,
+    order: 3,
+  },
+  {
+    title: "Personal AI Assistant",
+    slug: "personal-ai-assistant",
+    description:
+      "Context-aware autonomous multi-agent AI system. Integrates deeply with local developer workspaces, scientific literature databases, task orchestration, and automated code synthesis while keeping data 100% private.",
+    category: "ai",
+    status: "Active Project",
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
+    iconPath: "",
+    tags: ["Multi-Agent System", "Context Intelligence", "Local Privacy", "Code Automation"],
+    keywords: ["personal", "ai", "assistant", "project", "autonomous", "agent", "llm", "multi-agent", "coding", "research", "literature", "gokulakannan", "dev"],
+    platformMeta: "AI Platform",
+    link: "https://gokulakannan.dev/assistant",
+    linkText: "Launch AI Assistant",
+    cardStyleClass: "card-ai",
+    isFeatured: true,
+    order: 4,
+  },
+  {
+    title: "More Tools Coming Soon",
+    slug: "more-tools-coming-soon",
+    description:
+      "We are actively developing new developer utilities, self-hosted API management services, micro-frontend portals, and CLI productivity extensions.",
+    category: "all",
+    status: "Pipeline",
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+    iconPath: "",
+    tags: ["API Gateways", "CLI Utilities", "Micro-Portals"],
+    keywords: ["coming", "soon", "pipeline", "developer", "tools", "upcoming", "microservices", "gateway", "cli"],
+    platformMeta: "In R&D Phase",
+    link: "#",
+    linkText: "Stay Tuned",
+    cardStyleClass: "card-comingsoon",
+    isFeatured: false,
+    order: 5,
+  },
+];
+
+const initialPrinciples = [
+  {
+    title: "100% Local & Self-Hosted Control",
+    description:
+      "All tools run locally inside your browser tab or on your self-hosted infrastructure. Zero external tracking, analytics, or telemetry.",
+    iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+    iconColor: "#38bdf8",
+    order: 1,
+  },
+  {
+    title: "Zero Overhead Performance",
+    description:
+      "Built using native Chrome APIs, clean CDP protocol hooks, and lightweight Linux binaries to keep your workstation fast.",
+    iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
+    iconColor: "#22d3ee",
+    order: 2,
+  },
+  {
+    title: "Developer UX First",
+    description:
+      "Refined dark-mode default, instant search indexing, keyboard accessibility, and clean visual cards designed for long coding sessions.",
+    iconSvg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>`,
+    iconColor: "#c084fc",
+    order: 3,
+  },
+];
+
+module.exports = { initialProducts, initialPrinciples };
