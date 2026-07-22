@@ -125,6 +125,7 @@
       padding: 0 24px;
       position: relative;
       z-index: 1;
+      width: 100%;
     }
 
     .mono { font-family: var(--font-mono); }
@@ -142,10 +143,9 @@
       left: 0;
       right: 0;
       z-index: 100;
-      background: rgba(12, 15, 23, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: #06080d;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
     }
 
     .nav-inner {
@@ -153,6 +153,19 @@
       align-items: center;
       justify-content: space-between;
       height: 72px;
+      position: relative;
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
     }
 
     .brand-logo {
@@ -375,18 +388,21 @@
     }
 
     .window-titlebar {
-      height: 42px;
+      min-height: 42px;
       background: #080a0f;
       border-bottom: 1px solid #1b2233;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      padding: 6px 16px;
+      gap: 12px;
+      overflow: hidden;
     }
 
     .window-dots {
       display: flex;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .window-dot {
@@ -403,24 +419,38 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      height: 100%;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      max-width: calc(100% - 60px);
+    }
+
+    .browser-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .browser-tab {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 6px;
+      padding: 5px 12px;
       background: rgba(255, 255, 255, 0.04);
       border-radius: 6px 6px 0 0;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .browser-tab.active {
       background: #0b0e14;
       color: var(--text-primary);
       font-weight: 500;
+    }
+
+    .browser-tab-text-short {
+      display: none;
     }
 
     /* Extension Top Sub-Navigation Bar matching real UI */
@@ -1138,36 +1168,75 @@
     }
 
     /* ============================================================
-       Responsive / Mobile
+       Responsive / Mobile Enhancements
        ============================================================ */
-    @media (max-width: 900px) {
-      /* The desktop anchor menu overflows off-screen on phones; hide it
-         and keep the logo + primary CTA reachable. */
-      .nav-links { display: none; }
-      .nav-inner { gap: 12px; }
-      .brand-title { font-size: 1.02rem; }
-      .watchers-diff-grid { grid-template-columns: 1fr; }
+    .mobile-nav-drawer {
+      display: none;
+      position: absolute;
+      top: 72px;
+      left: 0;
+      right: 0;
+      background: #0c0f17;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 24px;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.85);
+      z-index: 99;
     }
 
-    @media (max-width: 600px) {
+    .mobile-nav-drawer.open {
+      display: flex;
+    }
+
+    .mobile-nav-drawer a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .mobile-menu-toggle { display: flex; }
+      .nav-inner { gap: 12px; }
+      .brand-title { font-size: 1.02rem; }
+      .screen-split-pane, .storage-layout, .watchers-layout {
+        grid-template-columns: 1fr !important;
+        height: auto !important;
+      }
+      .watchers-diff-grid { grid-template-columns: 1fr !important; height: auto !important; }
+      .dt-panel-content { min-height: auto; }
+      .screen-top-bar { flex-wrap: wrap; gap: 12px; }
+      .search-box-wrap { max-width: 100%; width: 100%; }
+    }
+
+    @media (max-width: 680px) {
       .container { padding: 0 16px; }
       .brand-title .dt-badge { display: none; }
       .brand-logo-img { width: 34px; height: 34px; }
-      /* Shrink the header CTA so it never runs past the edge. */
-      .nav-actions .btn { padding: 9px 14px; font-size: 0.85rem; white-space: nowrap; }
-      .nav-actions .btn svg { width: 16px; height: 16px; }
-      .hero-title { font-size: clamp(2rem, 9vw, 2.6rem); }
-      .hero-subtitle { font-size: 1.05rem; }
-      .hero-stats { gap: 24px 28px; }
-      /* minmax(350px,…) forces columns wider than a small phone; collapse it. */
-      .features-grid { grid-template-columns: 1fr; }
-      .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px 20px; }
+      .hero-title { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+      .hero-subtitle { font-size: 1rem; padding: 0 8px; }
+      .hero-stats { gap: 20px 24px; }
+      .features-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+      .steps-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+      .cta-banner { padding: 36px 20px; margin: 40px 0; }
+      .footer-inner { flex-direction: column; text-align: center; gap: 16px; }
+      .footer-links { flex-wrap: wrap; justify-content: center; gap: 12px 16px; }
+      .dt-tab-pane { padding: 16px 12px; }
+      .browser-tab:not(.active) { display: none; }
+      .browser-tab-text-full { display: none; }
+      .browser-tab-text-short { display: inline; }
     }
 
     @media (max-width: 480px) {
-      /* On phones the logo + install button can't share one row; the hero
-         already has a prominent "Add to Chrome" CTA, so drop the nav one. */
       .nav-actions { display: none; }
+      .hero { padding-top: 120px; padding-bottom: 40px; }
+      .hero-ctas { flex-direction: column; width: 100%; }
+      .hero-ctas .btn { width: 100%; }
+      .perf-metrics-row { flex-direction: column; gap: 10px; }
     }
   </style>
 </head>
@@ -1208,8 +1277,26 @@
             </svg>
             Add to Chrome
           </a>
+
+          <button class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Toggle Navigation Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
         </div>
       </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav class="mobile-nav-drawer" id="mobileNavDrawer">
+        <a href="#demo">Live Demo</a>
+        <a href="#features">Features</a>
+        <a href="#architecture">OS11 Compatibility</a>
+        <a href="#installation">Quickstart</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank" rel="noopener" style="color:var(--os-red-bright); font-weight:700;">Add to Chrome — Free ↗</a>
+      </nav>
     </div>
   </header>
 
@@ -1289,11 +1376,13 @@
             <div class="browser-tabs">
               <div class="browser-tab">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                SamplePortal_CW — OutSystems App
+                <span class="browser-tab-text-full">SamplePortal_CW — OutSystems App</span>
+                <span class="browser-tab-text-short">SamplePortal</span>
               </div>
               <div class="browser-tab active">
                 <img src="assets/icons/icon16.png" alt="DevTools Icon" style="width:14px; height:14px; border-radius:3px;">
-                Developer Tools (F12) — OutSystems Tab
+                <span class="browser-tab-text-full">Developer Tools (F12) — OutSystems Tab</span>
+                <span class="browser-tab-text-short">OutSystems DevTools</span>
               </div>
             </div>
           </div>
@@ -1498,34 +1587,36 @@
                     Client Variables: SamplePortal_CW
                   </div>
 
-                  <table class="storage-table">
-                    <thead>
-                      <tr>
-                        <th>Key</th>
-                        <th>Value</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td style="color:#e2e8f0; font-weight:500;">LastURL</td>
-                        <td style="color:var(--text-secondary);">https://sampleapp.outsystems.com/SamplePortal/</td>
-                      </tr>
-                      <tr>
-                        <td style="color:#e2e8f0; font-weight:500;">UserPicture</td>
-                        <td>
-                          <div style="display:flex; align-items:center; gap:8px;">
-                            <input type="text" class="storage-input-edit" value="/9j/4AAQSkZJRgABAQAAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6">
-                            <span style="color:#10b981; cursor:pointer; font-weight:700;">✓</span>
-                            <span style="color:#ef4444; cursor:pointer; font-weight:700;">✕</span>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="color:#e2e8f0; font-weight:500;">Username</td>
-                        <td style="color:var(--text-secondary);">John Doe</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                    <table class="storage-table">
+                      <thead>
+                        <tr>
+                          <th>Key</th>
+                          <th>Value</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td style="color:#e2e8f0; font-weight:500;">LastURL</td>
+                          <td style="color:var(--text-secondary);">https://sampleapp.outsystems.com/SamplePortal/</td>
+                        </tr>
+                        <tr>
+                          <td style="color:#e2e8f0; font-weight:500;">UserPicture</td>
+                          <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                              <input type="text" class="storage-input-edit" value="/9j/4AAQSkZJRgABAQAAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6">
+                              <span style="color:#10b981; cursor:pointer; font-weight:700;">✓</span>
+                              <span style="color:#ef4444; cursor:pointer; font-weight:700;">✕</span>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td style="color:#e2e8f0; font-weight:500;">Username</td>
+                          <td style="color:var(--text-secondary);">John Doe</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1572,40 +1663,42 @@
 
             <!-- 5. Network Pane -->
             <div class="dt-tab-pane" id="pane-network">
-              <table class="storage-table" style="margin-top:0;">
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th>Target / Endpoint</th>
-                    <th>Status</th>
-                    <th>Duration</th>
-                    <th>Mock Response</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><span style="background:#1e293b; color:#38bdf8; padding:2px 6px; border-radius:4px; font-size:0.72rem;">ServerAction</span></td>
-                    <td style="color:#e2e8f0;">SamplePortal_CW.ActionGetUserDetails</td>
-                    <td><span style="color:#10b981; font-weight:600;">200 OK</span></td>
-                    <td>64 ms</td>
-                    <td><span style="background:rgba(245, 158, 11, 0.15); color:#f59e0b; padding:2px 6px; border-radius:4px; font-size:0.72rem;">Mock Active</span></td>
-                  </tr>
-                  <tr>
-                    <td><span style="background:#1e293b; color:#8b5cf6; padding:2px 6px; border-radius:4px; font-size:0.72rem;">REST API</span></td>
-                    <td style="color:#e2e8f0;">/rest/v1/user/details</td>
-                    <td><span style="color:#10b981; font-weight:600;">200 OK</span></td>
-                    <td>112 ms</td>
-                    <td><span style="color:var(--text-muted);">Disabled</span></td>
-                  </tr>
-                  <tr>
-                    <td><span style="background:#1e293b; color:#38bdf8; padding:2px 6px; border-radius:4px; font-size:0.72rem;">Aggregate</span></td>
-                    <td style="color:#e2e8f0;">ScreenAggregate_GetRoles</td>
-                    <td><span style="color:#10b981; font-weight:600;">200 OK</span></td>
-                    <td>38 ms</td>
-                    <td><span style="color:var(--text-muted);">Disabled</span></td>
-                  </tr>
-                </tbody>
-              </table>
+              <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <table class="storage-table" style="margin-top:0;">
+                  <thead>
+                    <tr>
+                      <th>Type</th>
+                      <th>Target / Endpoint</th>
+                      <th>Status</th>
+                      <th>Duration</th>
+                      <th>Mock Response</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span style="background:#1e293b; color:#38bdf8; padding:2px 6px; border-radius:4px; font-size:0.72rem;">ServerAction</span></td>
+                      <td style="color:#e2e8f0;">SamplePortal_CW.ActionGetUserDetails</td>
+                      <td><span style="color:#10b981; font-weight:600;">200 OK</span></td>
+                      <td>64 ms</td>
+                      <td><span style="background:rgba(245, 158, 11, 0.15); color:#f59e0b; padding:2px 6px; border-radius:4px; font-size:0.72rem;">Mock Active</span></td>
+                    </tr>
+                    <tr>
+                      <td><span style="background:#1e293b; color:#8b5cf6; padding:2px 6px; border-radius:4px; font-size:0.72rem;">REST API</span></td>
+                      <td style="color:#e2e8f0;">/rest/v1/user/details</td>
+                      <td><span style="color:#10b981; font-weight:600;">200 OK</span></td>
+                      <td>112 ms</td>
+                      <td><span style="color:var(--text-muted);">Disabled</span></td>
+                    </tr>
+                    <tr>
+                      <td><span style="background:#1e293b; color:#38bdf8; padding:2px 6px; border-radius:4px; font-size:0.72rem;">Aggregate</span></td>
+                      <td style="color:#e2e8f0;">ScreenAggregate_GetRoles</td>
+                      <td><span style="color:#10b981; font-weight:600;">200 OK</span></td>
+                      <td>38 ms</td>
+                      <td><span style="color:var(--text-muted);">Disabled</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             <!-- 6. Settings Pane -->
@@ -1893,6 +1986,21 @@
           faqItem.classList.toggle('active');
         });
       });
+
+      // 3. Mobile Navigation Drawer Toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+      if (mobileMenuBtn && mobileNavDrawer) {
+        mobileMenuBtn.addEventListener('click', () => {
+          mobileNavDrawer.classList.toggle('open');
+        });
+
+        mobileNavDrawer.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            mobileNavDrawer.classList.remove('open');
+          });
+        });
+      }
     });
   </script>
 </body>

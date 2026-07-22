@@ -7,6 +7,7 @@ const cors = require('cors');
 const { connectToDatabase } = require('./lib/mongodb');
 const Product = require('./models/Product');
 const Principle = require('./models/Principle');
+const PageVisit = require('./models/PageVisit');
 const { initialProducts, initialPrinciples } = require('./seedData');
 
 const app = express();
@@ -19,18 +20,98 @@ app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
 
-// Serve static assets from public/
-app.use(express.static(path.join(__dirname, '../public')));
+// Serve static assets from public/ (robust path resolution for dev & production release)
+const possiblePublicFolders = [
+  path.join(__dirname, '../public'),
+  path.join(__dirname, './public'),
+  path.join(__dirname, 'public'),
+  path.join(process.cwd(), 'public'),
+];
+const publicFolder = possiblePublicFolders.find((folder) => fs.existsSync(folder)) || path.join(__dirname, '../public');
+app.use(express.static(publicFolder));
 
 // Connect to MongoDB
 connectToDatabase().catch((err) => {
   console.error("Initial MongoDB Connection Error:", err);
 });
 
+/* ==========================================
+   ANALYTICS HELPER & SERVER MIDDLEWARE
+   ========================================== */
+function detectDeviceType(userAgent = '') {
+  const ua = userAgent.toLowerCase();
+  if (/bot|crawler|spider|crawling/i.test(ua)) return 'Bot';
+  if (/ipad|tablet|playbook|silk/i.test(ua)) return 'Tablet';
+  if (/mobile|iphone|ipod|android|blackberry|opera mini|iemobile|wpdesktop/i.test(ua)) return 'Mobile';
+  return 'Desktop';
+}
+
+function detectBrowser(userAgent = '') {
+  const ua = userAgent.toLowerCase();
+  if (ua.includes('edg/')) return 'Edge';
+  if (ua.includes('chrome') && !ua.includes('edg/')) return 'Chrome';
+  if (ua.includes('safari') && !ua.includes('chrome')) return 'Safari';
+  if (ua.includes('firefox')) return 'Firefox';
+  return 'Other';
+}
+
+async function recordVisit({ path: visitPath, fullUrl, referrer, userAgent, ip }) {
+  try {
+    if (!visitPath || visitPath.startsWith('/api') || visitPath.includes('.')) {
+      return;
+    }
+    await connectToDatabase();
+
+    // Deduplication check: check if same IP visited same path within last 3 seconds
+    const threeSecAgo = new Date(Date.now() - 3000);
+    const existing = await PageVisit.findOne({
+      ip,
+      path: visitPath,
+      timestamp: { $gte: threeSecAgo },
+    });
+
+    if (existing) return;
+
+    const deviceType = detectDeviceType(userAgent);
+    const browser = detectBrowser(userAgent);
+
+    await PageVisit.create({
+      path: visitPath,
+      fullUrl: fullUrl || visitPath,
+      referrer: referrer || '',
+      userAgent: userAgent || '',
+      ip: ip || '',
+      deviceType,
+      browser,
+      timestamp: new Date(),
+    });
+  } catch (err) {
+    console.error("Error recording page visit:", err.message);
+  }
+}
+
+// Server-side page visit logger for direct HTML requests
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    const ext = path.extname(req.path);
+    if (!ext || ext === '.html') {
+      const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+      recordVisit({
+        path: req.path,
+        fullUrl: req.originalUrl,
+        referrer: req.headers['referer'] || req.headers['referrer'] || '',
+        userAgent: req.headers['user-agent'] || '',
+        ip: Array.isArray(clientIp) ? clientIp[0] : clientIp,
+      });
+    }
+  }
+  next();
+});
+
 // Dynamic rewrites for /app/:slug, /tools/:slug, /spec/:slug, /extensions/:slug
 const handleSlugRewrite = (req, res, next) => {
   const slug = req.params.slug;
-  const extensionIndexPath = path.join(__dirname, '../public/extensions', slug, 'index.html');
+  const extensionIndexPath = path.join(publicFolder, 'extensions', slug, 'index.html');
 
   if (fs.existsSync(extensionIndexPath)) {
     return res.sendFile(extensionIndexPath);
@@ -218,17 +299,120 @@ app.delete('/api/admin/auth', (req, res) => {
   return res.json({ success: true, message: "Logged out" });
 });
 
+// 8. ANALYTICS ENDPOINTS
+app.post('/api/analytics/visit', async (req, res) => {
+  try {
+    const { path: visitPath, fullUrl, referrer } = req.body;
+    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+
+    await recordVisit({
+      path: visitPath,
+      fullUrl,
+      referrer,
+      userAgent: req.headers['user-agent'] || '',
+      ip: Array.isArray(clientIp) ? clientIp[0] : clientIp,
+    });
+
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/admin/analytics', async (req, res) => {
+  try {
+    await connectToDatabase();
+
+    const totalVisits = await PageVisit.countDocuments();
+    const uniqueVisitorsArray = await PageVisit.distinct('ip');
+    const uniqueVisitors = uniqueVisitorsArray.filter(Boolean).length || (totalVisits > 0 ? 1 : 0);
+
+    const past24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const todayVisits = await PageVisit.countDocuments({ timestamp: { $gte: past24h } });
+
+    // Top Pages
+    const topPagesAgg = await PageVisit.aggregate([
+      { $group: { _id: "$path", count: { $sum: 1 }, lastVisited: { $max: "$timestamp" } } },
+      { $sort: { count: -1 } },
+      { $limit: 15 }
+    ]);
+
+    const topPages = topPagesAgg.map((item) => ({
+      path: item._id,
+      count: item.count,
+      percentage: totalVisits > 0 ? Math.round((item.count / totalVisits) * 100) : 0,
+      lastVisited: item.lastVisited,
+    }));
+
+    // Device breakdown
+    const deviceAgg = await PageVisit.aggregate([
+      { $group: { _id: "$deviceType", count: { $sum: 1 } } }
+    ]);
+    const deviceBreakdown = {
+      Desktop: 0,
+      Mobile: 0,
+      Tablet: 0,
+      Bot: 0,
+    };
+    deviceAgg.forEach((d) => {
+      if (d._id && deviceBreakdown.hasOwnProperty(d._id)) {
+        deviceBreakdown[d._id] = d.count;
+      }
+    });
+
+    // Recent 25 visits
+    const recentVisits = await PageVisit.find({})
+      .sort({ timestamp: -1 })
+      .limit(25)
+      .select('path referrer deviceType browser ip timestamp');
+
+    return res.json({
+      success: true,
+      data: {
+        totalVisits,
+        uniqueVisitors,
+        todayVisits,
+        topPages,
+        deviceBreakdown,
+        recentVisits,
+      },
+    });
+  } catch (error) {
+    console.error("GET /api/admin/analytics Error:", error);
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.delete('/api/admin/analytics', async (req, res) => {
+  try {
+    await connectToDatabase();
+    await PageVisit.deleteMany({});
+    return res.json({ success: true, message: "Analytics data cleared successfully" });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 /* ==========================================
    ANGULAR SPA CLIENT SERVING
    ========================================== */
 const possibleDistFolders = [
   path.join(__dirname, '../dist/consoleapi-products/browser'),
-  path.join(__dirname, '../dist/consoleapi-products')
+  path.join(__dirname, '../dist/consoleapi-products'),
+  path.join(__dirname, './dist/consoleapi-products/browser'),
+  path.join(__dirname, 'dist/consoleapi-products/browser'),
+  path.join(process.cwd(), 'dist/consoleapi-products/browser'),
+  path.join(process.cwd(), 'client'),
+  path.join(__dirname, '../client'),
+  path.join(__dirname, 'client'),
+  __dirname,
+  process.cwd(),
 ];
 
 let angularDistFolder = null;
 for (const folder of possibleDistFolders) {
-  if (fs.existsSync(path.join(folder, 'index.html'))) {
+  const spaIndex = path.join(folder, 'index.html');
+  if (fs.existsSync(spaIndex) && folder !== publicFolder) {
     angularDistFolder = folder;
     break;
   }
