@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConsoleAPI Products — Developer Utilities, Extensions & Cloud Infrastructure</title>
+  <meta name="description" content="Explore developer tools, Chrome extensions, self-hosted hosting panels, and autonomous AI projects built by Gokulakannan for maximum velocity.">
+  <meta name="keywords" content="ConsoleAPI, HostPanel, OutSystems DevTools, Tripwire Testing, Personal AI Assistant, Developer Tools, Chrome Extensions, Ubuntu, Raspberry Pi, Gokulakannan">
+  <meta name="author" content="Gokulakannan">
+  
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ConsoleAPI Products Showcase">
+  <meta property="og:description" content="Developer tools, browser extensions, self-hosted hosting panels, and autonomous AI agents designed for engineering speed and control.">
+  <meta property="og:url" content="https://products.consoleapi.in">
+
+  <!-- Google Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       ConsoleAPI Products Portal — Modern Minimal SaaS Design System
+       Style: Refined Dark Slate (Vercel/Linear Aesthetic)
+       ============================================================ */
+    :root {
+      --bg-dark: #090d16;
+      --bg-canvas: #0d121f;
+      --surface-card: #111726;
+      --surface-hover: #161e31;
+      --surface-elevated: #1c263e;
+      
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-hover: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Brand Category Palette */
+      --c-hostpanel: #38bdf8;
+      --c-hostpanel-bg: rgba(56, 189, 248, 0.12);
+      
+      --c-osdevtools: #ff5b52;
+      --c-osdevtools-bg: rgba(255, 91, 82, 0.12);
+      
+      --c-tripwire: #22d3ee;
+      --c-tripwire-bg: rgba(34, 211, 238, 0.12);
+      
+      --c-ai: #c084fc;
+      --c-ai-bg: rgba(192, 132, 252, 0.12);
+      
+      --c-amber: #fbbf24;
+      --c-amber-bg: rgba(251, 191, 36, 0.12);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
+    }
+
+    /* Ambient Background Lighting */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-glow-top {
+      position: absolute;
+      top: -12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1100px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, rgba(192, 132, 252, 0.04) 45%, transparent 70%);
+      filter: blur(100px);
+    }
+
+    .grid-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 30%, black 30%, transparent 85%);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Navigation Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7 0%, #7c3aed 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+    }
+
+    .brand-icon-box svg {
+      width: 20px;
+      height: 20px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title span {
+      background: linear-gradient(135deg, #38bdf8 0%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .search-nav-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(17, 23, 38, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 14px;
+      width: 320px;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-nav-wrap:focus-within {
+      border-color: #38bdf8;
+    }
+
+    .search-nav-wrap input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      width: 100%;
+      outline: none;
+      font-family: var(--font-sans);
+    }
+
+    .kbd-shortcut {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding-top: 155px;
+      padding-bottom: 45px;
+      text-align: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 16px;
+      border-radius: 100px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #38bdf8;
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5.2vw, 4rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      max-width: 940px;
+      margin: 0 auto 20px auto;
+    }
+
+    .gradient-hero-text {
+      background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+      margin: 0 auto 36px auto;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    /* Category Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 54px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 100px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: all 0.2s var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+    }
+
+    .filter-btn.active {
+      background: #1e293b;
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.4);
+      font-weight: 600;
+    }
+
+    .filter-count {
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.74rem;
+      padding: 1px 6px;
+      border-radius: 8px;
+    }
+
+    /* ============================================================
+       REDESIGNED PRODUCT CARDS (Sleek Linear/Vercel Aesthetic)
+       ============================================================ */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 24px;
+      margin-bottom: 90px;
+    }
+
+    .product-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: all 0.25s var(--ease-out);
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      border-color: var(--card-border-hover, var(--border-hover));
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), 0 0 20px var(--card-glow-subtle, transparent);
+    }
+
+    /* Top Row: Icon + Status Pill */
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .card-icon-wrapper {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--icon-bg);
+      border: 1px solid var(--icon-border);
+      color: var(--icon-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .product-card:hover .card-icon-wrapper {
+      transform: scale(1.05);
+    }
+
+    .card-icon-wrapper img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: var(--pill-bg);
+      color: var(--pill-color);
+      border: 1px solid var(--pill-border);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Card Main Body */
+    .card-main-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .card-main-desc {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .chip-tag {
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    /* Card Footer Action Bar */
+    .card-footer-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .platform-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-primary);
+      background: var(--btn-bg, #1c263e);
+      border: 1px solid var(--btn-border, rgba(255,255,255,0.1));
+      transition: all 0.2s ease;
+    }
+
+    .btn-card-link:hover {
+      background: var(--btn-hover-bg, #253352);
+      border-color: var(--btn-hover-border, rgba(255,255,255,0.2));
+      color: #fff;
+    }
+
+    .btn-card-link svg {
+      transition: transform 0.2s ease;
+    }
+
+    .btn-card-link:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* Specific Card Color Styling Variations */
+    /* 1. HostPanel */
+    .card-hostpanel {
+      --card-border-hover: rgba(56, 189, 248, 0.35);
+      --card-glow-subtle: rgba(56, 189, 248, 0.08);
+      --icon-bg: rgba(56, 189, 248, 0.1);
+      --icon-border: rgba(56, 189, 248, 0.25);
+      --icon-color: var(--c-hostpanel);
+      --pill-bg: rgba(56, 189, 248, 0.1);
+      --pill-color: var(--c-hostpanel);
+      --pill-border: rgba(56, 189, 248, 0.25);
+      --btn-bg: rgba(56, 189, 248, 0.12);
+      --btn-border: rgba(56, 189, 248, 0.3);
+      --btn-hover-bg: rgba(56, 189, 248, 0.22);
+      --btn-hover-border: rgba(56, 189, 248, 0.5);
+    }
+
+    /* 2. OutSystems DevTools */
+    .card-osdevtools {
+      --card-border-hover: rgba(255, 91, 82, 0.35);
+      --card-glow-subtle: rgba(255, 91, 82, 0.08);
+      --icon-bg: rgba(255, 91, 82, 0.1);
+      --icon-border: rgba(255, 91, 82, 0.25);
+      --icon-color: var(--c-osdevtools);
+      --pill-bg: rgba(255, 91, 82, 0.1);
+      --pill-color: var(--c-osdevtools);
+      --pill-border: rgba(255, 91, 82, 0.25);
+      --btn-bg: rgba(255, 91, 82, 0.12);
+      --btn-border: rgba(255, 91, 82, 0.3);
+      --btn-hover-bg: rgba(255, 91, 82, 0.22);
+      --btn-hover-border: rgba(255, 91, 82, 0.5);
+    }
+
+    /* 3. Tripwire Testing */
+    .card-tripwire {
+      --card-border-hover: rgba(34, 211, 238, 0.35);
+      --card-glow-subtle: rgba(34, 211, 238, 0.08);
+      --icon-bg: rgba(34, 211, 238, 0.1);
+      --icon-border: rgba(34, 211, 238, 0.25);
+      --icon-color: var(--c-tripwire);
+      --pill-bg: rgba(34, 211, 238, 0.1);
+      --pill-color: var(--c-tripwire);
+      --pill-border: rgba(34, 211, 238, 0.25);
+      --btn-bg: rgba(34, 211, 238, 0.12);
+      --btn-border: rgba(34, 211, 238, 0.3);
+      --btn-hover-bg: rgba(34, 211, 238, 0.22);
+      --btn-hover-border: rgba(34, 211, 238, 0.5);
+    }
+
+    /* 4. Personal AI Assistant */
+    .card-ai {
+      --card-border-hover: rgba(192, 132, 252, 0.35);
+      --card-glow-subtle: rgba(192, 132, 252, 0.08);
+      --icon-bg: rgba(192, 132, 252, 0.1);
+      --icon-border: rgba(192, 132, 252, 0.25);
+      --icon-color: var(--c-ai);
+      --pill-bg: rgba(192, 132, 252, 0.1);
+      --pill-color: var(--c-ai);
+      --pill-border: rgba(192, 132, 252, 0.25);
+      --btn-bg: rgba(192, 132, 252, 0.12);
+      --btn-border: rgba(192, 132, 252, 0.3);
+      --btn-hover-bg: rgba(192, 132, 252, 0.22);
+      --btn-hover-border: rgba(192, 132, 252, 0.5);
+    }
+
+    /* 5. Coming Soon */
+    .card-comingsoon {
+      --card-border-hover: rgba(251, 191, 36, 0.3);
+      --icon-bg: rgba(251, 191, 36, 0.1);
+      --icon-border: rgba(251, 191, 36, 0.25);
+      --icon-color: var(--c-amber);
+      --pill-bg: rgba(251, 191, 36, 0.1);
+      --pill-color: var(--c-amber);
+      --pill-border: rgba(251, 191, 36, 0.25);
+      --btn-bg: rgba(255, 255, 255, 0.04);
+      --btn-border: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Empty State UI */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--surface-card);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 80px;
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* Principles Section */
+    .principles-section {
+      padding: 80px 0;
+      border-top: 1px solid var(--border-subtle);
+      margin-bottom: 60px;
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .principle-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 26px;
+    }
+
+    .principle-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .principle-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 48px 0 36px 0;
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .search-nav-wrap { width: 100%; max-width: 280px; }
+      .products-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Lighting Layer -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow-top"></div>
+    <div class="grid-pattern"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header>
+    <div class="container">
+      <div class="nav-inner">
+        <a href="#" class="brand-logo" aria-label="ConsoleAPI Products Home">
+          <div class="brand-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+          </div>
+          <span class="brand-title">ConsoleAPI <span>Products</span></span>
+        </a>
+
+        <div class="search-nav-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="searchInput" placeholder="Search products, tools, extensions..." aria-label="Search products">
+          <span class="kbd-shortcut">⌘K</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-pill">
+          <span class="pulse-dot"></span>
+          <span>Developer Product Portfolio</span>
+          <span style="opacity: 0.5;">•</span>
+          <span>Crafted by Gokulakannan</span>
+        </div>
+
+        <h1 class="hero-title">
+          Developer Utilities, Extensions & Server Panels <br>Built for <span class="gradient-hero-text">Absolute Speed & Control</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          A curated ecosystem of high-performance browser extensions, self-hosted Linux hosting infrastructure, autonomous AI agents, and specialized QA platforms designed for maximum engineering velocity.
+        </p>
+
+        <!-- Category Filter Pills Bar -->
+        <div class="filter-bar" role="tablist" aria-label="Filter products by category">
+          <button class="filter-btn active" data-category="all" id="filterAll">
+            All Products <span class="filter-count">5</span>
+          </button>
+          <button class="filter-btn" data-category="extension" id="filterExtension">
+            Chrome Extensions <span class="filter-count">2</span>
+          </button>
+          <button class="filter-btn" data-category="cloud" id="filterCloud">
+            DevOps & Server <span class="filter-count">1</span>
+          </button>
+          <button class="filter-btn" data-category="ai" id="filterAI">
+            AI & Automation <span class="filter-count">1</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products Showcase Grid -->
+    <section class="container">
+      <div class="products-grid" id="productsContainer">
+        
+        <!-- Product 1: HostPanel -->
+        <article class="product-card card-hostpanel" data-category="cloud" data-keywords="hostpanel hosting panel server ubuntu linux raspberry pi nginx ssl letsencrypt">
+          <div>
+            <div class="card-top-row">
+              <div class="card-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="16" y2="18"></line></svg>
+              </div>
+              <span class="status-pill">
+                <span class="status-dot"></span> v1.2.2 Live
+              </span>
+            </div>
+
+            <h2 class="card-main-title">HostPanel</h2>
+            <p class="card-main-desc">
+              Lightweight, fast hosting control panel designed for Ubuntu servers and Raspberry Pi single-board computers. Manage Nginx virtual hosts, automated Let's Encrypt SSL certificates, domain routing, and system health with zero bloat.
+            </p>
+
+            <div class="chips-row">
+              <span class="chip-tag">Ubuntu Linux</span>
+              <span class="chip-tag">Raspberry Pi</span>
+              <span class="chip-tag">Nginx Engine</span>
+              <span class="chip-tag">Auto SSL</span>
+            </div>
+          </div>
+
+          <div class="card-footer-action">
+            <div class="platform-meta">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              Self-Hosted Linux
+            </div>
+            <a href="#" class="btn-card-link" aria-label="Explore HostPanel">
+              Explore HostPanel
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Product 2: OutSystems DevTools -->
+        <article class="product-card card-osdevtools" data-category="extension" data-keywords="outsystems devtools chrome extension react fiber watchers cdp inspection os11 localdb clientvars">
+          <div>
+            <div class="card-top-row">
+              <div class="card-icon-wrapper">
+                <img src="assets/icons/icon128.png" alt="OutSystems DevTools Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;" width="24" height="24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+              </div>
+              <span class="status-pill">
+                <span class="status-dot"></span> v3.3.0 Live
+              </span>
+            </div>
+
+            <h2 class="card-main-title">OutSystems DevTools</h2>
+            <p class="card-main-desc">
+              The ultimate inspection and debugging extension for OutSystems 11 Reactive Web & Mobile applications. Inspect React component trees, track live variable state diffs in real time, intercept server actions via CDP, and manage local storage.
+            </p>
+
+            <div class="chips-row">
+              <span class="chip-tag">OutSystems 11</span>
+              <span class="chip-tag">Widget Inspector</span>
+              <span class="chip-tag">Live Watchers</span>
+              <span class="chip-tag">CDP Network</span>
+            </div>
+          </div>
+
+          <div class="card-footer-action">
+            <div class="platform-meta">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              Chrome Extension
+            </div>
+            <a href="https://products.consoleapi.in/extensions/outsystems-devtool/" class="btn-card-link" aria-label="Explore OutSystems DevTools">
+              Explore DevTools
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Product 3: Tripwire Testing -->
+        <article class="product-card card-tripwire" data-category="extension" data-keywords="tripwire testing chrome extension qa automated network assertion browser regression">
+          <div>
+            <div class="card-top-row">
+              <div class="card-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <span class="status-pill">
+                <span class="status-dot"></span> Live Beta
+              </span>
+            </div>
+
+            <h2 class="card-main-title">Tripwire Testing</h2>
+            <p class="card-main-desc">
+              Automated browser testing and network assertion extension built for QA engineers and web developers. Capture edge-case network payloads, validate live DOM state transitions, and flag regression breakages instantly.
+            </p>
+
+            <div class="chips-row">
+              <span class="chip-tag">Automated QA</span>
+              <span class="chip-tag">Network Assertions</span>
+              <span class="chip-tag">DOM Verification</span>
+              <span class="chip-tag">Regression Checks</span>
+            </div>
+          </div>
+
+          <div class="card-footer-action">
+            <div class="platform-meta">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line></svg>
+              Chrome Extension
+            </div>
+            <a href="#" class="btn-card-link" aria-label="Install Tripwire Testing Extension">
+              Install Extension
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Product 4: Personal AI Assistant -->
+        <article class="product-card card-ai" data-category="ai" data-keywords="personal ai assistant project autonomous agent llm multi-agent coding research literature gokulakannan dev">
+          <div>
+            <div class="card-top-row">
+              <div class="card-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </div>
+              <span class="status-pill">
+                <span class="status-dot"></span> Active Project
+              </span>
+            </div>
+
+            <h2 class="card-main-title">Personal AI Assistant</h2>
+            <p class="card-main-desc">
+              Context-aware autonomous multi-agent AI system. Integrates deeply with local developer workspaces, scientific literature databases, task orchestration, and automated code synthesis while keeping data 100% private.
+            </p>
+
+            <div class="chips-row">
+              <span class="chip-tag">Multi-Agent System</span>
+              <span class="chip-tag">Context Intelligence</span>
+              <span class="chip-tag">Local Privacy</span>
+              <span class="chip-tag">Code Automation</span>
+            </div>
+          </div>
+
+          <div class="card-footer-action">
+            <div class="platform-meta">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              AI Platform
+            </div>
+            <a href="https://gokulakannan.dev/assistant" target="_blank" rel="noopener" class="btn-card-link" aria-label="Launch Personal AI Assistant">
+              Launch AI Assistant
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Product 5: Coming Soon Pipeline -->
+        <article class="product-card card-comingsoon" data-category="all" data-keywords="coming soon pipeline developer tools upcoming microservices gateway cli">
+          <div>
+            <div class="card-top-row">
+              <div class="card-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+              <span class="status-pill">
+                <span class="status-dot"></span> Pipeline
+              </span>
+            </div>
+
+            <h2 class="card-main-title">More Tools Coming Soon</h2>
+            <p class="card-main-desc">
+              We are actively developing new developer utilities, self-hosted API management services, micro-frontend portals, and CLI productivity extensions.
+            </p>
+
+            <div class="chips-row">
+              <span class="chip-tag">API Gateways</span>
+              <span class="chip-tag">CLI Utilities</span>
+              <span class="chip-tag">Micro-Portals</span>
+            </div>
+          </div>
+
+          <div class="card-footer-action">
+            <div class="platform-meta">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line></svg>
+              In R&D Phase
+            </div>
+            <button class="btn-card-link" style="cursor:default; opacity:0.6;" disabled>
+              Stay Tuned
+            </button>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Empty State UI -->
+      <div class="empty-state" id="emptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <h3>No Products Match Your Search</h3>
+        <p>Try searching for different keywords or select another category filter.</p>
+        <button class="btn-card-link" id="resetSearchBtn" style="background:#0284c7; color:#fff; border-color:transparent;">Reset Search Filters</button>
+      </div>
+    </section>
+
+    <!-- Engineering Principles Section -->
+    <section class="principles-section">
+      <div class="container">
+        <div style="text-align:center; max-width:680px; margin:0 auto 48px auto;">
+          <h2 style="font-size:2rem; font-weight:800; margin-bottom:10px; letter-spacing:-0.02em;">Built for Engineering Speed</h2>
+          <p style="color:var(--text-secondary); font-size:1.02rem;">Engineered around core values: privacy, zero friction, and high performance.</p>
+        </div>
+
+        <div class="principles-grid">
+          <div class="principle-card">
+            <div class="principle-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              100% Local & Self-Hosted Control
+            </div>
+            <div class="principle-desc">
+              All tools run locally inside your browser tab or on your self-hosted infrastructure. Zero external tracking, analytics, or telemetry.
+            </div>
+          </div>
+
+          <div class="principle-card">
+            <div class="principle-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              Zero Overhead Performance
+            </div>
+            <div class="principle-desc">
+              Built using native Chrome APIs, clean CDP protocol hooks, and lightweight Linux binaries to keep your workstation fast.
+            </div>
+          </div>
+
+          <div class="principle-card">
+            <div class="principle-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>
+              Developer UX First
+            </div>
+            <div class="principle-desc">
+              Refined dark-mode default, instant search indexing, keyboard accessibility, and clean visual cards designed for long coding sessions.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-icon-box" style="width:28px; height:28px; border-radius:6px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:15px; height:15px;"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+          </div>
+          <span style="font-weight:700; color:var(--text-primary);">ConsoleAPI Products Hub</span>
+        </div>
+
+        <div style="font-family:var(--font-mono); font-size:0.85rem; color:var(--text-muted);">
+          products.consoleapi.in
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript for Category Filters, Search & Keyboard Shortcuts -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const searchInput = document.getElementById('searchInput');
+      const cards = document.querySelectorAll('.product-card');
+      const emptyState = document.getElementById('emptyState');
+      const resetSearchBtn = document.getElementById('resetSearchBtn');
+
+      let activeCategory = 'all';
+      let searchQuery = '';
+
+      function filterProducts() {
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+          const category = card.getAttribute('data-category');
+          const keywords = (card.getAttribute('data-keywords') || '').toLowerCase();
+          const title = card.querySelector('.card-main-title').innerText.toLowerCase();
+          const desc = card.querySelector('.card-main-desc').innerText.toLowerCase();
+
+          const matchesCategory = (activeCategory === 'all') || (category === activeCategory) || (category === 'all');
+          const matchesSearch = !searchQuery || keywords.includes(searchQuery) || title.includes(searchQuery) || desc.includes(searchQuery);
+
+          if (matchesCategory && matchesSearch) {
+            card.style.display = 'flex';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        if (visibleCount === 0) {
+          emptyState.style.display = 'block';
+        } else {
+          emptyState.style.display = 'none';
+        }
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = btn.getAttribute('data-category');
+          filterProducts();
+        });
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        filterProducts();
+      });
+
+      resetSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        activeCategory = 'all';
+        filterBtns.forEach(b => b.classList.remove('active'));
+        document.getElementById('filterAll').classList.add('active');
+        filterProducts();
+      });
+
+      // Keyboard shortcut (Cmd+K / Ctrl+K) to focus search
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

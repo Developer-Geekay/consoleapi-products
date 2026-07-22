@@ -1,7 +1,8 @@
-import { Component, Input, SecurityContext, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DomSanitizer } from '@angular/platform-browser';
+import { SafeHtml } from '@angular/platform-browser';
 import { PrincipleData } from '../../core/models/product.model';
+import { SvgSanitizerService } from '../../core/services/svg-sanitizer.service';
 
 @Component({
   selector: 'app-principles-section',
@@ -13,7 +14,7 @@ import { PrincipleData } from '../../core/models/product.model';
 export class PrinciplesSectionComponent {
   @Input() principles?: PrincipleData[];
 
-  private sanitizer = inject(DomSanitizer);
+  private svgSanitizer = inject(SvgSanitizerService);
 
   defaultPrinciples: PrincipleData[] = [
     {
@@ -40,8 +41,9 @@ export class PrinciplesSectionComponent {
     return this.principles && this.principles.length > 0 ? this.principles : this.defaultPrinciples;
   }
 
-  getSanitizedSvg(svg: string) {
-    return this.sanitizer.sanitize(SecurityContext.HTML, svg);
+  getSanitizedSvg(svg: string): SafeHtml {
+    // iconSvg is API-writable; DOMPurify strips scripts/handlers before we trust it.
+    return this.svgSanitizer.trustSvg(svg);
   }
 
   getIconBg(idx: number): string {

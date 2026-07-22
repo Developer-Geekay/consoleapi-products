@@ -1136,6 +1136,39 @@
       border-top: 1px solid rgba(255, 255, 255, 0.04);
       font-size: 0.82rem;
     }
+
+    /* ============================================================
+       Responsive / Mobile
+       ============================================================ */
+    @media (max-width: 900px) {
+      /* The desktop anchor menu overflows off-screen on phones; hide it
+         and keep the logo + primary CTA reachable. */
+      .nav-links { display: none; }
+      .nav-inner { gap: 12px; }
+      .brand-title { font-size: 1.02rem; }
+      .watchers-diff-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      .brand-title .dt-badge { display: none; }
+      .brand-logo-img { width: 34px; height: 34px; }
+      /* Shrink the header CTA so it never runs past the edge. */
+      .nav-actions .btn { padding: 9px 14px; font-size: 0.85rem; white-space: nowrap; }
+      .nav-actions .btn svg { width: 16px; height: 16px; }
+      .hero-title { font-size: clamp(2rem, 9vw, 2.6rem); }
+      .hero-subtitle { font-size: 1.05rem; }
+      .hero-stats { gap: 24px 28px; }
+      /* minmax(350px,…) forces columns wider than a small phone; collapse it. */
+      .features-grid { grid-template-columns: 1fr; }
+      .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px 20px; }
+    }
+
+    @media (max-width: 480px) {
+      /* On phones the logo + install button can't share one row; the hero
+         already has a prominent "Add to Chrome" CTA, so drop the nav one. */
+      .nav-actions { display: none; }
+    }
   </style>
 </head>
 <body>
