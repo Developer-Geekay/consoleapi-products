@@ -1,0 +1,516 @@
+<!-- Ambient Decorative Background -->
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+  <div class="grid-pattern"></div>
+</div>
+
+<!-- Header & Top Navigation Bar -->
+<header>
+  <div class="container">
+    <div class="nav-inner">
+      <button class="mobile-menu-toggle" (click)="toggleMobileMenu()" aria-label="Toggle Navigation Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <a routerLink="/" class="brand-logo">
+        <img src="assets/icons/icon48.png" alt="OutSystems DevTools Logo" class="brand-logo-img" />
+        <span class="brand-title">OutSystems DevTools <span class="dt-badge">PRO v1.4.2</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#showcase">Interactive Demo</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#steps">Quickstart</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a routerLink="/" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Hub
+        </a>
+        <a href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Install Extension
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div [class.open]="mobileMenuOpen()" class="mobile-nav-drawer">
+    <a routerLink="/" (click)="closeMobileMenu()">← Back to ConsoleAPI Hub</a>
+    <a href="#features" (click)="closeMobileMenu()">Features</a>
+    <a href="#showcase" (click)="closeMobileMenu()">Interactive Demo</a>
+    <a href="#architecture" (click)="closeMobileMenu()">Architecture</a>
+    <a href="#steps" (click)="closeMobileMenu()">Quickstart</a>
+  </div>
+</header>
+
+<main>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="version-pill">
+        <span class="pulse-dot"></span>
+        Zero Monkey-Patching Engine Active
+      </div>
+
+      <h1 class="hero-title">
+        The Ultimate Inspection Utility for <span class="gradient-red-text">OutSystems 11</span> Applications
+      </h1>
+
+      <p class="hero-subtitle">
+        Deep runtime inspection, live watcher state diffs, CDP-powered network interception, and local storage debugging for OutSystems 11 Reactive Web & Mobile applications.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+          Add to Chrome — It's Free
+        </a>
+        <button (click)="copyInstallCommand()" class="btn btn-secondary btn-lg">
+          @if (copiedCommand()) {
+            ✓ Copied Extension ID!
+          } @else {
+            Copy Extension ID
+          }
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-val">100%</span>
+          <span class="stat-lbl">Zero Monkey-Patching</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val">&lt; 1ms</span>
+          <span class="stat-lbl">Inspection Overhead</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val">Privacy First</span>
+          <span class="stat-lbl">Local Data Only</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive DevTools Window Showcase -->
+  <section id="showcase" class="devtools-showcase">
+    <div class="container">
+      <div class="window-frame">
+        <!-- Titlebar -->
+        <div class="window-titlebar">
+          <div class="window-dots">
+            <div class="window-dot dot-close"></div>
+            <div class="window-dot dot-min"></div>
+            <div class="window-dot dot-max"></div>
+          </div>
+
+          <div class="browser-tabs">
+            <div class="browser-tab">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+              <span class="browser-tab-text-full">SamplePortal_CW — OutSystems App</span>
+              <span class="browser-tab-text-short">SamplePortal</span>
+            </div>
+            <div class="browser-tab active">
+              <img src="assets/icons/icon16.png" alt="DevTools Icon" style="width:14px; height:14px; border-radius:3px;">
+              <span class="browser-tab-text-full">Developer Tools (F12) — OutSystems Tab</span>
+              <span class="browser-tab-text-short">OutSystems DevTools</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DevTools Header Sub-Tabs -->
+        <div class="dt-header-tabs" role="tablist">
+          <button [class.active]="activeTab() === 'overview'" (click)="selectTab('overview')" class="dt-tab-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Overview
+          </button>
+          <button [class.active]="activeTab() === 'screen'" (click)="selectTab('screen')" class="dt-tab-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            Screen
+          </button>
+          <button [class.active]="activeTab() === 'storage'" (click)="selectTab('storage')" class="dt-tab-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Storage
+          </button>
+          <button [class.active]="activeTab() === 'logs'" (click)="selectTab('logs')" class="dt-tab-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Logs
+          </button>
+          <button [class.active]="activeTab() === 'watchers'" (click)="selectTab('watchers')" class="dt-tab-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Watchers
+          </button>
+          <button [class.active]="activeTab() === 'network'" (click)="selectTab('network')" class="dt-tab-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+            Network
+          </button>
+        </div>
+
+        <!-- DevTools Panel Content Panes -->
+        <div class="dt-panel-content">
+          <!-- Overview Pane -->
+          <div [class.active]="activeTab() === 'overview'" class="dt-tab-pane">
+            <div class="overview-page-title">
+              <img src="assets/icons/icon32.png" alt="OutSystems DevTools" style="width:22px; height:22px;">
+              SamplePortal_CW Overview & Runtime Info
+            </div>
+
+            <div class="overview-grid">
+              <div class="ext-card">
+                <div class="ext-card-header">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+                  App Metadata
+                </div>
+                <div class="ext-kv-item">
+                  <span class="ext-kv-label">Module Name</span>
+                  <span class="ext-kv-value mono">SamplePortal_CW</span>
+                </div>
+                <div class="ext-kv-item">
+                  <span class="ext-kv-label">Active Screen</span>
+                  <span class="ext-kv-value mono text-sky-400">DashboardFlow.MainDashboard</span>
+                </div>
+                <div class="ext-kv-item">
+                  <span class="ext-kv-label">Environment</span>
+                  <span class="badge-env">Development (OS11)</span>
+                </div>
+              </div>
+
+              <div class="ext-card">
+                <div class="ext-card-header">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  User Session
+                </div>
+                <div class="ext-kv-item">
+                  <span class="ext-kv-label">Logged In User</span>
+                  <span class="ext-kv-value">gokul.kannan&#64;outsystems.com</span>
+                </div>
+                <div class="ext-kv-item">
+                  <span class="ext-kv-label">User ID</span>
+                  <span class="ext-kv-value mono">10492</span>
+                </div>
+                <div class="ext-kv-item">
+                  <span class="ext-kv-label">Assigned Roles</span>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                    <span class="role-badge selected">Registered</span>
+                    <span class="role-badge selected">PortalAdmin</span>
+                    <span class="role-badge">SupportManager</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ext-card">
+                <div class="ext-card-header">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  Performance & Health
+                </div>
+                <div class="perf-metrics-row">
+                  <div class="perf-metric">
+                    <span class="ext-kv-label">DOM Tree Depth</span>
+                    <span class="perf-val">14 levels</span>
+                  </div>
+                  <div class="perf-metric">
+                    <span class="ext-kv-label">Render Time</span>
+                    <span class="perf-val text-emerald-400">1.2ms</span>
+                  </div>
+                </div>
+                <div class="ext-kv-item" style="margin-top:8px;">
+                  <span class="ext-kv-label">Active State Watchers</span>
+                  <span class="ext-kv-value mono text-purple-400">18 Active Variables</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen Pane -->
+          <div [class.active]="activeTab() === 'screen'" class="dt-tab-pane">
+            <div class="screen-top-bar">
+              <div class="search-box-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" placeholder="Filter React Component Tree..." readonly>
+              </div>
+              <div class="toggle-react-dom">
+                <input type="checkbox" checked readonly> Show OutSystems Widget Wrappers Only
+              </div>
+            </div>
+
+            <div class="screen-split-pane">
+              <div class="screen-tree-card">
+                <div class="tree-header">DashboardFlow.MainDashboard</div>
+                <div class="tree-item-row indent-1">
+                  <span class="tree-icon">▼</span> &lt;MainLayout&gt;
+                </div>
+                <div class="tree-item-row indent-2">
+                  <span class="tree-icon">▼</span> &lt;HeaderBlock&gt;
+                </div>
+                <div class="tree-item-row indent-3">
+                  <span class="tree-icon">•</span> &lt;UserInfoWidget&gt;
+                </div>
+                <div class="tree-item-row indent-2" style="background:#1e293b; color:#38bdf8; font-weight:600;">
+                  <span class="tree-icon">▼</span> &lt;ProductGridContainer&gt;
+                </div>
+                <div class="tree-item-row indent-3">
+                  <span class="tree-icon">•</span> &lt;ProductCard [Id="cnt_01"]&gt;
+                </div>
+                <div class="tree-item-row indent-3">
+                  <span class="tree-icon">•</span> &lt;ProductCard [Id="cnt_02"]&gt;
+                </div>
+              </div>
+
+              <div class="screen-inspect-card">
+                <div class="inspect-title-bar">
+                  <span>Widget: &lt;ProductGridContainer&gt;</span>
+                  <span style="color:#64748b; font-size:0.75rem;">Type: OutSystems Container</span>
+                </div>
+                <div style="font-family:var(--font-mono); font-size:0.8rem; line-height:1.8; color:var(--text-secondary);">
+                  <div><span style="color:#e2e8f0;">Id:</span> <span style="color:#f59e0b;">"b3-ProductContainer"</span></div>
+                  <div><span style="color:#e2e8f0;">IsActive:</span> <span style="color:#10b981;">true</span></div>
+                  <div><span style="color:#e2e8f0;">DataList:</span> Array(4) [<span style="color:#3b82f6;">Object</span>, <span style="color:#3b82f6;">Object</span>, ...]</div>
+                  <div><span style="color:#e2e8f0;">OnFilterChangeAction:</span> <span style="color:#8b5cf6;">ClientAction: OnProductFilterChanged()</span></div>
+                  <div><span style="color:#e2e8f0;">CssClass:</span> <span style="color:#f59e0b;">"product-grid-container grid-cols-3"</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Storage Pane -->
+          <div [class.active]="activeTab() === 'storage'" class="dt-tab-pane">
+            <div class="storage-layout">
+              <div class="storage-sidebar">
+                <div class="storage-nav-section">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                  Storage Engine
+                </div>
+                <div class="storage-nav-item active">LocalStorage (14 keys)</div>
+                <div class="storage-nav-item">SessionStorage (3 keys)</div>
+                <div class="storage-nav-item">OutSystems ClientVars</div>
+                <div class="storage-nav-item">IndexedDB (OS Offline)</div>
+              </div>
+
+              <div class="storage-main-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:600; font-size:0.9rem;">LocalStorage Key-Value Inspector</span>
+                  <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.75rem;">Clear All Keys</button>
+                </div>
+
+                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                  <table class="storage-table">
+                    <thead>
+                      <tr>
+                        <th>Key Name</th>
+                        <th>Value</th>
+                        <th>Type</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td style="color:#38bdf8;">$OS_SessionToken</td>
+                        <td><input class="storage-input-edit" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." readonly></td>
+                        <td style="color:#10b981;">String</td>
+                      </tr>
+                      <tr>
+                        <td style="color:#38bdf8;">$OS_LastUserLogin</td>
+                        <td><input class="storage-input-edit" value="2026-07-22T18:30:00Z" readonly></td>
+                        <td style="color:#10b981;">ISO Date</td>
+                      </tr>
+                      <tr>
+                        <td style="color:#38bdf8;">SamplePortal.UserPreferences</td>
+                        <td><input class="storage-input-edit" value="{&quot;theme&quot;:&quot;dark&quot;,&quot;compactMode&quot;:true}" readonly></td>
+                        <td style="color:#f59e0b;">JSON</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Logs Pane -->
+          <div [class.active]="activeTab() === 'logs'" class="dt-tab-pane">
+            <div style="background:#090d16; border:1px solid #1e283b; border-radius:8px; padding:16px; font-family:var(--font-mono); font-size:0.8rem; height:400px; overflow-y:auto;">
+              <div style="color:#64748b; margin-bottom:8px;">[18:40:01] [OS-Log] OutSystems 11 Runtime initialized (Version 11.28.0)</div>
+              <div style="color:#10b981; margin-bottom:8px;">[18:40:02] [OS-Info] Client Action "OnApplicationReady" executed successfully (0.4ms)</div>
+              <div style="color:#3b82f6; margin-bottom:8px;">[18:40:03] [OS-REST] POST /SamplePortal_CW/rest/UserAPI/GetProfile -> 200 OK (34ms)</div>
+              <div style="color:#f59e0b; margin-bottom:8px;">[18:40:04] [OS-Warn] Variable "LocalSearchQuery" updated rapidly without debounce</div>
+              <div style="color:#ff5b52; margin-bottom:8px;">[18:40:05] [OS-Error] Server Exception caught in Action "FetchProductsData": User not authorized for tenant #4</div>
+            </div>
+          </div>
+
+          <!-- Watchers Pane -->
+          <div [class.active]="activeTab() === 'watchers'" class="dt-tab-pane">
+            <div class="watchers-layout">
+              <div class="watchers-sidebar">
+                <div style="font-size:0.85rem; font-weight:700; margin-bottom:12px; color:var(--text-primary);">Active State Watchers</div>
+                <div class="watcher-item-btn">
+                  $LocalState
+                  <span>12 vars</span>
+                </div>
+              </div>
+
+              <div class="watchers-diff-grid">
+                <div class="diff-pane-card">
+                  <div class="diff-pane-title">Previous State (t-1)</div>
+                  <pre class="mono" style="font-size:0.78rem; color:#94a3b8;">
+&#123;
+  "IsLoading": true,
+  "SelectedCategory": "All",
+  "ItemCount": 0
+&#125;</pre>
+                </div>
+                <div class="diff-pane-card">
+                  <div class="diff-pane-title" style="color:#10b981;">Current State (Live)</div>
+                  <pre class="mono" style="font-size:0.78rem; color:#10b981;">
+&#123;
+  "IsLoading": false,
+  "SelectedCategory": "DevTools",
+  "ItemCount": 4
+&#125;</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Network Pane -->
+          <div [class.active]="activeTab() === 'network'" class="dt-tab-pane">
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+              <table class="storage-table">
+                <thead>
+                  <tr>
+                    <th>Method & Endpoint</th>
+                    <th>Status</th>
+                    <th>Action / Service</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="color:#38bdf8;">POST /SamplePortal_CW/rest/ProductsAPI/GetList</td>
+                    <td><span style="background:rgba(16,185,129,0.2); color:#10b981; padding:2px 8px; border-radius:4px; font-weight:600;">200 OK</span></td>
+                    <td>ProductsAPI.GetList</td>
+                    <td style="color:#94a3b8;">32ms</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#38bdf8;">POST /SamplePortal_CW/rest/UserAPI/GetProfile</td>
+                    <td><span style="background:rgba(16,185,129,0.2); color:#10b981; padding:2px 8px; border-radius:4px; font-weight:600;">200 OK</span></td>
+                    <td>UserAPI.GetProfile</td>
+                    <td style="color:#94a3b8;">18ms</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="features-section">
+    <div class="container">
+      <div class="section-title-wrap">
+        <span class="section-tag">Core Capabilities</span>
+        <h2 class="section-title">Built for Modern OutSystems 11 Developers</h2>
+        <p class="section-desc">Stop relying on messy console loggers. Inspect component trees, state diffs, and local storage directly inside Chrome DevTools.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 22 12 12"/></svg>
+          </div>
+          <h3>Zero Monkey-Patching Engine</h3>
+          <p>Does not inject destructive JavaScript overrides or alter your application's DOM prototype chains. Pure, non-intrusive runtime inspection.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Privacy-First Architecture</h3>
+          <p>100% local inspection. Zero external telemetry, zero tracking, and no data is ever transmitted out of your local browser environment.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <h3>Instant Storage & Session Edit</h3>
+          <p>Inspect, modify, and clear LocalStorage, SessionStorage, and OutSystems Client Variables live without reloading the web page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quickstart Steps Section -->
+  <section id="steps" class="steps-section">
+    <div class="container">
+      <div class="section-title-wrap">
+        <span class="section-tag">Getting Started</span>
+        <h2 class="section-title">Up and Running in 3 Easy Steps</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3 class="step-title">Install from Chrome Store</h3>
+          <p class="step-desc">Add OutSystems DevTools to your Google Chrome browser with a single click.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3 class="step-title">Open Chrome DevTools</h3>
+          <p class="step-desc">Press F12 or right-click any page and select Inspect to open Developer Tools.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3 class="step-title">Select OutSystems Tab</h3>
+          <p class="step-desc">Click the dedicated "OutSystems" tab to immediately inspect runtime state.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="container">
+    <div class="cta-banner">
+      <h2>Supercharge Your OutSystems Debugging Today</h2>
+      <p>Join thousands of OutSystems developers inspecting applications faster with zero overhead.</p>
+      <a href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+        Install OutSystems DevTools Free
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="brand-logo">
+        <img src="assets/icons/icon32.png" alt="DevTools Logo" style="width:24px; height:24px;">
+        <span style="font-weight:700; color:var(--text-primary);">OutSystems DevTools</span>
+      </div>
+      <ul class="footer-links">
+        <li><a routerLink="/">ConsoleAPI Hub</a></li>
+        <li><a href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank">Chrome Web Store</a></li>
+        <li><a href="#features">Features</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 OutSystems DevTools Community. Built for OutSystems 11 Reactive & Mobile applications.
+    </div>
+  </div>
+</footer>

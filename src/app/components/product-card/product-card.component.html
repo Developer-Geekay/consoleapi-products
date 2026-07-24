@@ -81,11 +81,8 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="group-hover:translate-x-1 transition-transform"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
       </a>
     } @else {
-      <!-- Server-served static pages (e.g. /extensions/:slug) live outside the
-           Angular SPA, so use a real navigation instead of routerLink (which the
-           router's ** wildcard would otherwise redirect back to home). -->
       <a
-        [href]="product.link"
+        [routerLink]="product.link"
         class="btn-card-link group"
       >
         {{ product.linkText }}
