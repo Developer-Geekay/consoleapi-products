@@ -108,26 +108,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Dynamic rewrites for /app/:slug, /tools/:slug, /spec/:slug, /extensions/:slug
-const handleSlugRewrite = (req, res, next) => {
-  const slug = req.params.slug;
-  const extensionIndexPath = path.join(publicFolder, 'extensions', slug, 'index.html');
-
-  if (fs.existsSync(extensionIndexPath)) {
-    return res.sendFile(extensionIndexPath);
-  }
-  next();
-};
-
-app.get('/app/:slug', handleSlugRewrite);
-app.get('/app/:slug/*', handleSlugRewrite);
-app.get('/tools/:slug', handleSlugRewrite);
-app.get('/tools/:slug/*', handleSlugRewrite);
-app.get('/spec/:slug', handleSlugRewrite);
-app.get('/spec/:slug/*', handleSlugRewrite);
-app.get('/extensions/:slug', handleSlugRewrite);
-app.get('/extensions/:slug/*', handleSlugRewrite);
-
 /* ==========================================
    API ENDPOINTS
    ========================================== */

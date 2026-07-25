@@ -18,10 +18,17 @@ export class AnalyticsService {
       return;
     }
 
+    const urlParams = new URLSearchParams(window.location.search);
     const payload = {
+      siteId: 'consoleapi-products',
       path,
       fullUrl: window.location.href,
       referrer: document.referrer || '',
+      utm_source: urlParams.get('utm_source') || '',
+      utm_medium: urlParams.get('utm_medium') || '',
+      utm_campaign: urlParams.get('utm_campaign') || '',
+      utm_content: urlParams.get('utm_content') || '',
+      utm_term: urlParams.get('utm_term') || '',
     };
 
     this.http.post('/api/analytics/visit', payload).subscribe({

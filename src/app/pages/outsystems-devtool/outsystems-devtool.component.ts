@@ -41,4 +41,13 @@ export class OutsystemsDevtoolComponent {
       setTimeout(() => this.copiedCommand.set(false), 2000);
     });
   }
+
+  scrollToSection(event: Event, sectionId: string): void {
+    event.preventDefault();
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    this.mobileMenuOpen.set(false);
+  }
 }

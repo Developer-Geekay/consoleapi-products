@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/consoleapi_products?authSource=consoleapi_products";
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/consoleapi_products?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.9.2";
 
 async function connectToDatabase() {
   if (mongoose.connection.readyState >= 1) {

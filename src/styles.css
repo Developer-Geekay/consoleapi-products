@@ -121,6 +121,21 @@ body {
   transition: all 0.25s var(--ease-out);
 }
 
+@media (max-width: 640px) {
+  .product-card {
+    padding: 20px 18px;
+    border-radius: var(--radius-md);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 .product-card:hover {
   transform: translateY(-4px);
   background: var(--surface-hover);

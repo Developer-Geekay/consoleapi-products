@@ -19,14 +19,14 @@
 
       <a routerLink="/" class="brand-logo">
         <img src="assets/icons/icon48.png" alt="OutSystems DevTools Logo" class="brand-logo-img" />
-        <span class="brand-title">OutSystems DevTools <span class="dt-badge">PRO v1.4.2</span></span>
+        <span class="brand-title">OutSystems DevTools <span class="dt-badge">v3.3.0</span></span>
       </a>
 
       <ul class="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#showcase">Interactive Demo</a></li>
-        <li><a href="#architecture">Architecture</a></li>
-        <li><a href="#steps">Quickstart</a></li>
+        <li><a href="#features" (click)="scrollToSection($event, 'features')">Features</a></li>
+        <li><a href="#showcase" (click)="scrollToSection($event, 'showcase')">Interactive Demo</a></li>
+        <li><a href="#architecture" (click)="scrollToSection($event, 'architecture')">Architecture</a></li>
+        <li><a href="#steps" (click)="scrollToSection($event, 'steps')">Quickstart</a></li>
       </ul>
 
       <div class="nav-actions">
@@ -51,10 +51,10 @@
   <!-- Mobile Drawer -->
   <div [class.open]="mobileMenuOpen()" class="mobile-nav-drawer">
     <a routerLink="/" (click)="closeMobileMenu()">← Back to ConsoleAPI Hub</a>
-    <a href="#features" (click)="closeMobileMenu()">Features</a>
-    <a href="#showcase" (click)="closeMobileMenu()">Interactive Demo</a>
-    <a href="#architecture" (click)="closeMobileMenu()">Architecture</a>
-    <a href="#steps" (click)="closeMobileMenu()">Quickstart</a>
+    <a href="#features" (click)="scrollToSection($event, 'features')">Features</a>
+    <a href="#showcase" (click)="scrollToSection($event, 'showcase')">Interactive Demo</a>
+    <a href="#architecture" (click)="scrollToSection($event, 'architecture')">Architecture</a>
+    <a href="#steps" (click)="scrollToSection($event, 'steps')">Quickstart</a>
   </div>
 </header>
 
@@ -448,6 +448,47 @@
           </div>
           <h3>Instant Storage & Session Edit</h3>
           <p>Inspect, modify, and clear LocalStorage, SessionStorage, and OutSystems Client Variables live without reloading the web page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture & OS11 Compatibility Section -->
+  <section class="compat-section" id="architecture">
+    <div class="container">
+      <div class="section-title-wrap">
+        <span class="section-tag">OS11 Native</span>
+        <h2 class="section-title">Designed Specifically for OutSystems 11</h2>
+        <p class="section-desc">Tailored support for both OutSystems 11 Reactive Web and OutSystems 11 Mobile application architectures.</p>
+      </div>
+
+      <div class="compat-grid">
+        <div class="compat-card">
+          <div class="compat-header">
+            <span class="badge-env">OS11</span>
+            <span class="compat-badge">Reactive Web</span>
+          </div>
+          <p style="color: var(--text-secondary);">Full runtime inspection for OutSystems 11 Reactive Web applications.</p>
+          <ul class="feature-check-list">
+            <li><span class="check-icon">✓</span> OutSystems 11 React runtime variable inspection</li>
+            <li><span class="check-icon">✓</span> Live Client Variables & Local Storage CRUD</li>
+            <li><span class="check-icon">✓</span> Server Actions & Screen Aggregates CDP tracing</li>
+            <li><span class="check-icon">✓</span> User Roles & Active Session security parsing</li>
+          </ul>
+        </div>
+
+        <div class="compat-card">
+          <div class="compat-header">
+            <span class="badge-env" style="background:#1e293b; color:#60a5fa; border-color:rgba(96, 165, 250, 0.3);">OS11</span>
+            <span class="compat-badge">Mobile Apps</span>
+          </div>
+          <p style="color: var(--text-secondary);">Dedicated inspection and offline data management for OS11 Mobile apps.</p>
+          <ul class="feature-check-list">
+            <li><span class="check-icon">✓</span> Mobile screen widget tree & state inspection</li>
+            <li><span class="check-icon">✓</span> Local Storage & WebSQL/IndexedDB records CRUD</li>
+            <li><span class="check-icon">✓</span> Client-side variables and session watchers</li>
+            <li><span class="check-icon">✓</span> REST API & synchronization event tracing</li>
+          </ul>
         </div>
       </div>
     </div>

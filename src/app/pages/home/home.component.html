@@ -4,7 +4,7 @@
   <main class="flex-grow">
     <app-hero></app-hero>
 
-    <div class="max-w-[1240px] mx-auto px-6">
+    <div class="max-w-[1240px] mx-auto px-3.5 sm:px-6">
       <app-category-filter></app-category-filter>
 
       <!-- Error Banner -->
@@ -22,9 +22,9 @@
 
       <!-- Loading Skeletons -->
       @if (productService.isLoading()) {
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-12 sm:mb-24">
           @for (n of [1, 2, 3]; track n) {
-            <div class="bg-[#111726] border border-white/5 rounded-2xl p-7 animate-pulse h-80 flex flex-col justify-between">
+            <div class="bg-[#111726] border border-white/5 rounded-2xl p-5 sm:p-7 animate-pulse h-80 flex flex-col justify-between">
               <div class="space-y-4">
                 <div class="flex justify-between items-center">
                   <div class="w-10 h-10 bg-white/10 rounded-xl"></div>
@@ -38,22 +38,22 @@
           }
         </div>
       } @else if (productService.filteredProducts().length > 0) {
-        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24">
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-12 sm:mb-24">
           @for (product of productService.filteredProducts(); track (product._id || product.slug)) {
             <app-product-card [product]="product"></app-product-card>
           }
         </section>
       } @else {
         <!-- Empty State UI -->
-        <div class="text-center py-16 px-6 bg-[#111726] border border-dashed border-white/10 rounded-2xl mb-24 max-w-2xl mx-auto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-12 h-12 text-[#64748b] mx-auto mb-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <h3 class="text-xl font-bold text-white mb-2">No Products Match Your Search</h3>
-          <p class="text-[#94a3b8] text-sm mb-6">
+        <div class="text-center py-12 sm:py-16 px-4 sm:px-6 bg-[#111726] border border-dashed border-white/10 rounded-2xl mb-12 sm:mb-24 max-w-2xl mx-auto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-10 h-10 sm:w-12 sm:h-12 text-[#64748b] mx-auto mb-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <h3 class="text-lg sm:text-xl font-bold text-white mb-2">No Products Match Your Search</h3>
+          <p class="text-[#94a3b8] text-xs sm:text-sm mb-6">
             Try searching for different keywords or select another category filter.
           </p>
           <button
             (click)="resetFilters()"
-            class="px-5 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm shadow-lg shadow-sky-600/20 transition-all"
+            class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-sky-600/20 transition-all"
           >
             Reset Search Filters
           </button>
