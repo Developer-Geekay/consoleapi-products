@@ -1,30 +1,24 @@
-import { Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
 
+/**
+ * Site header. The default form (home page) is the status line plus brand bar.
+ * `compact` is the single sticky bar used on product pages: brand, then the page's own
+ * content projected into the `product`, `links` and `cta` slots.
+ */
 @Component({
   selector: 'app-navbar',
-  standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [RouterLink],
   templateUrl: './navbar.component.html',
-  styleUrl: './navbar.component.css'
+  styleUrl: './navbar.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.sticky-bar]': 'compact()' },
 })
 export class NavbarComponent {
-  productService = inject(ProductService);
+  readonly compact = input(false);
 
-  @ViewChild('searchInput') searchInputRef!: ElementRef<HTMLInputElement>;
+  private readonly productService = inject(ProductService);
 
-  @HostListener('window:keydown', ['$event'])
-  handleKeyDown(e: KeyboardEvent) {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      this.searchInputRef?.nativeElement?.focus();
-    }
-  }
-
-  onSearchChange(value: string) {
-    this.productService.searchQuery.set(value);
-  }
+  protected readonly nodeCount = computed(() => String(this.productService.products().length).padStart(2, '0'));
 }

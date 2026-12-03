@@ -4,7 +4,7 @@
 
 In **production this is a single Node/Express process** (`server/index.js`) that does three jobs:
 
-1. **REST API** under `/api/*` (products CRUD, seed, admin auth) backed by MongoDB (Mongoose).
+1. **REST API** under `/api/*` (products CRUD, admin auth) backed by MongoDB (Mongoose).
 2. **Static extension pages** — `/extensions/:slug`, `/app/:slug`, `/tools/:slug`, `/spec/:slug` are served from `public/extensions/<slug>/index.html` if that folder exists.
 3. **The Angular SPA** — the built app in `dist/consoleapi-products/browser`, with an `*` catch-all that returns `index.html` for client-side routing.
 
@@ -31,13 +31,18 @@ npm start              # = node server/index.js  (serves API + static + SPA)
 | Variable | Default (in code) | Notes |
 |---|---|---|
 | `PORT` | `3000` | Listen port. |
-| `MONGODB_URI` | hardcoded connection string in `server/lib/mongodb.js` | **Override in prod.** The in-source fallback contains real-looking credentials — do not rely on it and consider scrubbing it from the repo. |
-| `ADMIN_USERNAME` | `admin` | Admin login. |
-| `ADMIN_PASSWORD` | `***REMOVED***` | **Must override in prod.** |
+| `MONGODB_URI` | `mongodb://localhost:27017/consoleapi_products` | Set this in production. Credentials belong in the environment only, never in the source. |
+| `ADMIN_USERNAME` | `admin` | Backoffice login name. |
+| `ADMIN_PASSWORD` | _none_ | **Required.** There is no default: without it the backoffice login is disabled (the public site still runs). |
+| `SESSION_SECRET` | random per start | Signs the admin session cookie. Set a long random value so sessions survive restarts; without it admins log in again after each restart. |
+| `TRUST_PROXY` | _unset_ | Set to `1` behind Nginx/Caddy so the real client address and HTTPS are detected (used for the login throttle, the secure cookie flag and visitor counting). |
 
-The admin session cookie name (`consoleapi_admin_session`) and its value are hardcoded in `server/index.js`.
+The admin session is a signed, expiring token (7 days) in the `consoleapi_admin_session` cookie. Product writes (`POST`/`PUT`/`DELETE /api/products`) and the analytics endpoints require it.
 
-On first request, if the `products` collection is empty the server **auto-seeds** from `server/seedData.js`. `POST /api/seed` wipes and re-seeds.
+## Site analytics
+
+Analytics are first-party and live in the backoffice (Analytics view). The browser posts the page path to `POST /api/analytics/visit`; nothing is sent to a third party. No cookies are set and no IP address or full user agent is stored. Unique visitors are counted with a salted hash that changes every day. Browsers that send Do Not Track are not counted, bots are ignored, and raw page views expire after about 13 months.
+
 
 ## Reverse proxy / TLS (recommended)
 
@@ -57,11 +62,11 @@ Keep the process alive with **PM2** (`pm2 start server/index.js --name consoleap
 
 These are pre-existing and **not fixed by the app-level changes in this session** — they need attention:
 
-1. **Unauthenticated write API.** `POST` / `PUT` / `DELETE /api/products` and `POST /api/seed` have **no auth check** — anyone who can reach the API can create/modify/delete products or wipe the DB. Gate these routes on the `consoleapi_admin_session` cookie (middleware) before exposing them.
-2. **Default admin credentials.** Override `ADMIN_USERNAME` / `ADMIN_PASSWORD`; never ship `admin/***REMOVED***`.
-3. **Cookie flags.** The auth cookie is set with `secure: false`. Behind HTTPS set `secure: true` (and confirm `sameSite`).
-4. **Open CORS.** `app.use(cors())` allows all origins. Restrict to your domain(s) in prod.
-5. **Secrets in source.** The MongoDB URI fallback embeds credentials in `server/lib/mongodb.js`. Move to env-only and rotate anything committed.
+1. **Open CORS.** `app.use(cors())` allows all origins. Restrict to your domain(s) in prod.
+2. **Rotate anything that was ever committed.** Earlier commits contained a MongoDB connection string with credentials and a default admin password. Removing them from the current code does not remove them from git history: change those passwords, and rewrite history if the repository is or was public.
+3. **Close the database port.** MongoDB should not be reachable from the internet; bind it to localhost or a private network.
+
+Already handled: the write API requires the admin session, there are no default credentials, the session is signed and expiring, the cookie is `secure` behind HTTPS (with `TRUST_PROXY`), and login attempts are throttled.
 
 Stored-XSS via product `iconSvg` **has been mitigated** at the client (DOMPurify SVG sanitization in the product-card / principles components), but item #1 is the root cause and should still be closed server-side (validate/sanitize on write + auth).
 

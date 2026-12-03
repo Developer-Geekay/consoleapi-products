@@ -1,25 +1,28 @@
-<div class="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 mb-8 sm:mb-12 flex-wrap max-w-full overflow-x-auto no-scrollbar py-1" role="tablist">
-  @for (cat of categories; track cat.id) {
-    <button
-      (click)="selectCategory(cat.id)"
-      [class]="
-        'inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 ' +
-        (productService.activeCategory() === cat.id
-          ? 'bg-[#1e293b] text-[#38bdf8] border border-[#38bdf8]/40 font-semibold shadow-lg shadow-sky-500/10'
-          : 'bg-[#111726] text-[#94a3b8] border border-white/10 hover:text-white hover:border-white/20')
-      "
-    >
-      {{ cat.label }}
-      <span
-        [class]="
-          'text-[0.7rem] sm:text-[0.74rem] px-1.5 py-0.5 rounded-md ' +
-          (productService.activeCategory() === cat.id
-            ? 'bg-[#38bdf8]/20 text-[#38bdf8]'
-            : 'bg-white/10 text-[#64748b]')
-        "
+<div class="bar">
+  <div class="seg-group" role="group" aria-label="Filter products by category">
+    @for (cat of categories; track cat.id) {
+      <button
+        type="button"
+        class="seg"
+        [class.on]="productService.activeCategory() === cat.id"
+        [attr.aria-pressed]="productService.activeCategory() === cat.id"
+        (click)="selectCategory(cat.id)"
       >
-        {{ getCount(cat.id) }}
-      </span>
-    </button>
-  }
+        {{ cat.label }} <b>{{ getCount(cat.id) }}</b>
+      </button>
+    }
+  </div>
+
+  <label class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b98ad" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <span class="sr-only">Search products</span>
+    <input
+      #searchInput
+      type="text"
+      placeholder="Search name or tag"
+      [value]="productService.searchQuery()"
+      (input)="onSearch($event)"
+    />
+    <kbd aria-hidden="true">⌘K</kbd>
+  </label>
 </div>

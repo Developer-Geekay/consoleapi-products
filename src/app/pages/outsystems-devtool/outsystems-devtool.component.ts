@@ -1,11 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { NavbarComponent } from '../../components/navbar/navbar.component';
+import { FooterComponent } from '../../components/footer/footer.component';
 
 @Component({
   selector: 'app-outsystems-devtool',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, NavbarComponent, FooterComponent],
   templateUrl: './outsystems-devtool.component.html',
   styleUrl: './outsystems-devtool.component.css'
 })
@@ -13,9 +15,6 @@ export class OutsystemsDevtoolComponent {
   // State for active DevTools preview mockup tab
   activeTab = signal<'overview' | 'screen' | 'storage' | 'logs' | 'watchers' | 'network'>('overview');
   
-  // State for mobile drawer navigation
-  mobileMenuOpen = signal<boolean>(false);
-
   // State for copy command feedback
   copiedCommand = signal<boolean>(false);
 
@@ -24,14 +23,6 @@ export class OutsystemsDevtoolComponent {
 
   selectTab(tabId: 'overview' | 'screen' | 'storage' | 'logs' | 'watchers' | 'network'): void {
     this.activeTab.set(tabId);
-  }
-
-  toggleMobileMenu(): void {
-    this.mobileMenuOpen.update(val => !val);
-  }
-
-  closeMobileMenu(): void {
-    this.mobileMenuOpen.set(false);
   }
 
   copyInstallCommand(): void {
@@ -48,6 +39,5 @@ export class OutsystemsDevtoolComponent {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    this.mobileMenuOpen.set(false);
   }
 }

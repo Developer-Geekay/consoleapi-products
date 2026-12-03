@@ -1,0 +1,30 @@
+:host { display: block; }
+.panel { box-sizing: border-box; overflow: hidden; background: #0a0e14; border: 1px solid #1c2533; border-radius: 8px; }
+.ph {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #1c2533;
+  font: 500 11px/1 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #8b98ad;
+}
+.rows { margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: stretch; border-bottom: 1px solid #141c28; }
+.row.sel { background: rgba(94, 231, 255, 0.07); box-shadow: inset 2px 0 0 #5ee7ff; }
+.row-main {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 8px 6px 14px;
+  text-align: left; color: #e6edf6; background: transparent; border: 0; cursor: pointer; font-family: inherit;
+}
+.row-main:hover { background: rgba(255, 255, 255, 0.03); }
+.bar { flex: none; width: 4px; height: 30px; border-radius: 2px; }
+.txt { min-width: 0; display: block; }
+.name { display: block; font: 600 14px/1.2 'Inter', sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name.dim { color: #8b98ad; }
+.meta { display: block; margin-top: 5px; font: 400 11px/1 'JetBrains Mono', monospace; letter-spacing: 0.06em; color: #8b98ad; }
+.meta em { font-style: normal; color: #ffc857; }
+.mini { width: 40px; min-height: 44px; align-self: center; display: grid; place-items: center; color: #8b98ad; background: transparent; border: 0; cursor: pointer; border-radius: 6px; }
+.mini:hover:not(:disabled) { color: #5ee7ff; }
+.mini:disabled { opacity: 0.3; cursor: default; }
+.mini.on { color: #4ade80; }
+.row-main:focus-visible, .mini:focus-visible, .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.foot { padding: 16px 18px; }
+.btn { width: 100%; min-height: 44px; padding: 0 18px; font: 600 14px/1 'Space Grotesk', sans-serif; border-radius: 6px; cursor: pointer; }
+.btn.ghost { color: #e6edf6; background: transparent; border: 1px solid #2f3d54; }
+.btn.ghost:hover { border-color: #5ee7ff; color: #5ee7ff; }
+.hint { margin: 8px 0 0; font: 400 12px/1.5 'Inter', sans-serif; color: #8b98ad; }

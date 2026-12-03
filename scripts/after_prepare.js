@@ -100,7 +100,7 @@ This folder contains the complete, self-contained flat production release bundle
 - \`node_modules/\`: Lean production-only dependencies (no devDependencies)
 - \`public/\`: Static extension pages & assets
 - \`server.js\`: Express server entrypoint
-- \`seedData.js\`, \`lib/\`, \`models/\`: Backend server modules
+- \`lib/\`, \`models/\`: Backend server modules
 - \`index.html\`, \`main-*.js\`, \`styles-*.css\`: Production Angular SPA client build
 - \`package.json\`: Production dependencies and start script
 

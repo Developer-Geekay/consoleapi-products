@@ -1,29 +1,40 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { ProductService } from '../../core/services/product.service';
 
 @Component({
   selector: 'app-category-filter',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './category-filter.component.html',
-  styleUrl: './category-filter.component.css'
+  styleUrl: './category-filter.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:keydown)': 'onKeydown($event)' },
 })
 export class CategoryFilterComponent {
-  productService = inject(ProductService);
+  protected readonly productService = inject(ProductService);
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
 
-  categories = [
-    { id: 'all', label: 'All Products' },
-    { id: 'extension', label: 'Chrome Extensions' },
-    { id: 'cloud', label: 'DevOps & Server' },
-    { id: 'ai', label: 'AI & Automation' },
-  ];
+  protected readonly categories = [
+    { id: 'all', label: 'All' },
+    { id: 'cloud', label: 'DevOps' },
+    { id: 'extension', label: 'Extensions' },
+    { id: 'ai', label: 'AI' },
+  ] as const;
 
-  selectCategory(id: string) {
+  protected selectCategory(id: string): void {
     this.productService.activeCategory.set(id);
   }
 
-  getCount(id: string): number {
+  protected onSearch(event: Event): void {
+    this.productService.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.searchInput().nativeElement.focus();
+    }
+  }
+
+  protected getCount(id: string): number {
     const c = this.productService.counts();
     if (id === 'all') return c.all || 0;
     if (id === 'extension') return c.extension || 0;

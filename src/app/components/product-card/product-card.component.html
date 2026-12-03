@@ -1,93 +1,78 @@
-<article [class]="'product-card ' + (product.cardStyleClass || 'card-hostpanel')">
-  <div>
-    <!-- Top Row: Icon + Status Pill -->
-    <div class="flex items-center justify-between mb-5">
-      <div class="card-icon-wrapper shadow-lg">
-        @if (product.iconPath && !imgError) {
-          <img
-            [src]="product.iconPath"
-            [alt]="product.title + ' Logo'"
-            class="w-7 h-7 rounded-md object-contain"
-            (error)="imgError = true"
-          />
-        } @else if (product.iconSvg) {
-          <div
-            class="w-6 h-6 flex items-center justify-center"
-            [innerHTML]="getSanitizedSvg(product.iconSvg)"
-          ></div>
-        } @else {
-          @switch (getFallbackType()) {
-            @case ('hostpanel') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-sky-400"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="16" y2="18"/></svg>
-            }
-            @case ('osdevtools') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-rose-400"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            }
-            @case ('tripwire') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-teal-400"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            }
-            @case ('ai') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-purple-400"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><circle cx="12" cy="12" r="3"/></svg>
-            }
-            @default {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-amber-400"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            }
-          }
-        }
-      </div>
+<article [class]="rootClass()" [style.--ac]="card().accent">
+  <div class="pc-in">
+    <span class="pc-ticks" aria-hidden="true"></span>
+    <span class="pc-sweep" aria-hidden="true"></span>
 
-      <span class="status-pill shadow-sm">
-        <span class="status-dot animate-pulse"></span>
-        {{ product.status }}
-      </span>
+    <div class="pc-top">
+      <div class="pc-icon">
+        <app-product-icon [product]="product()" />
+      </div>
+      <span class="pc-status" [class]="'pc-status st-' + statusKind()"><i></i>{{ product().status }}</span>
     </div>
 
-    <!-- Main Info -->
-    <h2 class="text-xl font-bold tracking-tight text-white mb-2.5 hover:text-sky-300 transition-colors">
-      {{ product.title }}
-    </h2>
-    <p class="text-[#94a3b8] text-[0.92rem] leading-relaxed mb-5 font-normal">
-      {{ product.description }}
-    </p>
-
-    <!-- Tech Chips -->
-    <div class="flex flex-wrap gap-1.5 mb-6">
-      @for (tag of product.tags; track tag) {
-        <span class="text-[0.76rem] font-mono bg-white/[0.03] border border-white/[0.07] text-[#cbd5e1] px-2.5 py-0.5 rounded-md hover:border-white/20 transition-colors">
-          {{ tag }}
-        </span>
+    <div>
+      <span class="pc-code">{{ card().code }}</span>
+      <h2 class="pc-title">
+        @if (hasDetail()) {
+          <a class="pc-title-link" [routerLink]="['/products', product().slug]">{{ product().title }}</a>
+        } @else {
+          {{ product().title }}
+        }
+      </h2>
+      @if (product().platformMeta) {
+        <div class="pc-sub">{{ product().platformMeta }}</div>
       }
     </div>
-  </div>
 
-  <!-- Footer Action -->
-  <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
-    <div class="flex items-center gap-1.5 text-xs text-[#64748b]">
-      <span class="font-medium">{{ product.platformMeta }}</span>
-    </div>
+    <p class="pc-desc">{{ product().description }}</p>
 
-    @if (product.status === 'Pipeline') {
-      <button disabled class="btn-card-link cursor-default opacity-50 bg-white/5 border-white/10">
-        {{ product.linkText || 'Stay Tuned' }}
-      </button>
-    } @else if (isExternal(product.link)) {
-      <a
-        [href]="product.link"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-card-link group"
-      >
-        {{ product.linkText }}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="group-hover:translate-x-1 transition-transform"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-      </a>
-    } @else {
-      <a
-        [routerLink]="product.link"
-        class="btn-card-link group"
-      >
-        {{ product.linkText }}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="group-hover:translate-x-1 transition-transform"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-      </a>
+    @if (card().showSpecs && card().specs.length) {
+      <dl class="pc-spec">
+        @for (row of card().specs; track $index) {
+          <div class="pc-row">
+            <dt class="k">{{ row.k }}</dt>
+            <span class="d" aria-hidden="true"></span>
+            <dd class="v">{{ row.v }}</dd>
+          </div>
+        }
+      </dl>
     }
+
+    @if (product().tags.length) {
+      <ul class="pc-tags">
+        @for (tag of product().tags; track tag) {
+          <li>{{ tag }}</li>
+        }
+      </ul>
+    }
+
+    <div class="pc-foot">
+      @if (card().showMaturity) {
+        <div class="pc-mat">
+          <span>Maturity {{ card().maturity }}/5</span>
+          <div class="pc-seg" role="img" [attr.aria-label]="'Maturity ' + card().maturity + ' of 5'">
+            @for (n of segments; track n) {
+              <span class="bar" [class.on]="n <= card().maturity"></span>
+            }
+          </div>
+        </div>
+      } @else {
+        <span></span>
+      }
+
+      @if (isPipeline()) {
+        <span class="pc-cta off">{{ product().linkText || 'Stay Tuned' }}</span>
+      } @else if (isExternal()) {
+        <a class="pc-cta" [href]="product().link" target="_blank" rel="noopener noreferrer">
+          {{ product().linkText }}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      } @else {
+        <a class="pc-cta" [routerLink]="product().link">
+          {{ product().linkText }}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      }
+    </div>
   </div>
 </article>

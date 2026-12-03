@@ -1,0 +1,196 @@
+<div class="cyber-bg detail" [style.--ac]="card()?.accent ?? '#5ee7ff'">
+  <ng-template #cta let-variant="variant">
+    @if (product(); as p) {
+      @if (isPipeline()) {
+        <span class="btn off">{{ p.linkText || 'Stay Tuned' }}</span>
+      } @else if (isExternal()) {
+        <a [class]="'btn ' + variant" [href]="p.link" target="_blank" rel="noopener noreferrer">{{ p.linkText }}<ng-container *ngTemplateOutlet="arrow" /></a>
+      } @else {
+        <a [class]="'btn ' + variant" [routerLink]="p.link">{{ p.linkText }}<ng-container *ngTemplateOutlet="arrow" /></a>
+      }
+    }
+  </ng-template>
+  <ng-template #arrow>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+  </ng-template>
+
+  @if (product(); as p) {
+    <app-navbar [compact]="true">
+      <span slot="product" class="mini-lockup">
+        <span class="mico sm"><app-product-icon [product]="p" [size]="18" /></span>
+        <b>{{ p.title }}</b>
+      </span>
+      @if (sections().length) {
+        <nav slot="links" class="links" aria-label="Page sections">
+          @for (s of sections(); track s.id) {
+            <a class="l" [href]="'#' + s.id" (click)="go($event, s.id)">{{ s.label }}</a>
+          }
+        </nav>
+      }
+      <span slot="cta"><ng-container *ngTemplateOutlet="cta; context: { variant: 'pri small' }" /></span>
+    </app-navbar>
+
+    <main>
+      <!-- Hero -->
+      <section class="w hero">
+        <nav class="crumb" aria-label="Breadcrumb">
+          <a routerLink="/">Products</a> <span class="sep">/</span> <span class="cur">{{ p.title }}</span>
+        </nav>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="lockup">
+              <span class="mico big"><app-product-icon [product]="p" [size]="26" /></span>
+              <span class="eyebrow">{{ card()?.code }} · {{ p.platformMeta }}</span>
+              <span class="status"><i [class]="'dot st-' + kind()"></i>{{ p.status }}</span>
+            </div>
+
+            <h1>
+              {{ detail().headline || p.title }}
+              @if (detail().headlineAccent) { <span class="grad">{{ detail().headlineAccent }}</span> }
+            </h1>
+            <p class="lead">{{ detail().lead || p.description }}</p>
+
+            @if (p.tags.length) {
+              <ul class="tags">
+                @for (tag of p.tags; track tag) { <li>{{ tag }}</li> }
+              </ul>
+            }
+
+            <div class="actions">
+              <ng-container *ngTemplateOutlet="cta; context: { variant: 'pri' }" />
+              @if (sections().length) {
+                <a class="btn sec" [href]="'#' + sections()[0].id" (click)="go($event, sections()[0].id)">Browse {{ sections()[0].label.toLowerCase() }}</a>
+              }
+            </div>
+          </div>
+
+          <aside class="panel spec" aria-label="Spec sheet">
+            <div class="ph"><span>Spec sheet</span><span>{{ p.slug }}</span></div>
+            <dl class="rows">
+              @for (r of specs(); track $index) {
+                <div class="row"><dt>{{ r.k }}</dt><span class="d" aria-hidden="true"></span><dd>{{ r.v }}</dd></div>
+              }
+            </dl>
+            @if (card()?.showMaturity) {
+              <div class="mat">
+                <span>Maturity {{ card()?.maturity }}/5</span>
+                <div class="seg" role="img" [attr.aria-label]="'Maturity ' + card()?.maturity + ' of 5'">
+                  @for (n of segments; track n) { <span class="bar" [class.on]="n <= (card()?.maturity ?? 0)"></span> }
+                </div>
+              </div>
+            }
+          </aside>
+        </div>
+      </section>
+
+      <!-- Facts -->
+      @if (facts().length) {
+        <section class="w sec">
+          <dl class="facts">
+            @for (f of facts(); track $index) {
+              <div class="fact"><dt>{{ f.k }}</dt><dd>{{ f.v }}</dd></div>
+            }
+          </dl>
+        </section>
+      }
+
+      <!-- Screenshot -->
+      @if (detail().image) {
+        <section id="overview" class="w sec">
+          <div class="panel window">
+            <div class="wbar"><i></i><i></i><i></i><span>{{ p.slug }}</span></div>
+            <div class="shot"><img [ngSrc]="detail().image!" fill [alt]="p.title + ' screenshot'" /></div>
+          </div>
+        </section>
+      }
+
+      <!-- Modules -->
+      @if (modules().length) {
+        <section id="modules" class="w sec">
+          <p class="eyebrow">Modules</p>
+          <h2 class="h2">What's inside</h2>
+          <div class="mods">
+            @for (m of modules(); track $index) {
+              <article class="mod">
+                <span class="mico"><app-product-icon [product]="p" [size]="20" /></span>
+                <h3>{{ m.title }}</h3>
+                @if (m.description) { <p>{{ m.description }}</p> }
+                @if (m.items.length) {
+                  <ul>@for (x of m.items; track x) { <li>{{ x }}</li> }</ul>
+                }
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- How it works -->
+      @if (steps().length) {
+        <section id="how" class="w sec">
+          <p class="eyebrow">How it works</p>
+          <h2 class="h2">{{ steps().length }} steps, each with one job</h2>
+          <ol class="steps">
+            @for (s of steps(); track $index; let i = $index; let last = $last) {
+              <li class="tier">
+                <span class="n">{{ i < 9 ? '0' : '' }}{{ i + 1 }}</span>
+                <h3>{{ s.title }}</h3>
+                @if (s.description) { <small>{{ s.description }}</small> }
+              </li>
+              @if (!last) { <li class="link" aria-hidden="true"><i></i></li> }
+            }
+          </ol>
+        </section>
+      }
+
+      <!-- Live output -->
+      @if (log().length) {
+        <section id="live" class="w sec">
+          <p class="eyebrow">Live output</p>
+          <h2 class="h2">See it run</h2>
+          <div class="panel term-wrap">
+            <div class="ph"><span>{{ p.slug }}</span><span class="ok">● streaming</span></div>
+            <pre class="term"><code>@for (l of log(); track $index) {<span [class]="'line ' + l.cls">{{ l.text }}</span>}<span class="caret"></span></code></pre>
+          </div>
+        </section>
+      }
+
+      <!-- Closing call to action -->
+      <section class="w sec">
+        <div class="cta-band">
+          <div>
+            <h2>Get {{ p.title }}.</h2>
+            <p>{{ p.description }}</p>
+          </div>
+          <div class="actions">
+            <ng-container *ngTemplateOutlet="cta; context: { variant: 'pri' }" />
+            <a class="btn sec" routerLink="/">All products</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Related -->
+      @if (related().length) {
+        <section id="related" class="w sec last">
+          <p class="eyebrow">More products</p>
+          <h2 class="h2">More from ConsoleAPI</h2>
+          <div class="grid-cards">
+            @for (r of related(); track r.slug) { <app-product-card [product]="r" /> }
+          </div>
+        </section>
+      }
+    </main>
+  } @else if (productService.isLoading()) {
+    <app-navbar />
+    <div class="w state" aria-busy="true"><p>Loading product…</p></div>
+  } @else {
+    <app-navbar />
+    <div class="w state">
+      <h1 class="nf">Product not found</h1>
+      <p>This product doesn't exist or isn't published yet.</p>
+      <a class="btn pri" routerLink="/">Back to all products</a>
+    </div>
+  }
+
+  <app-footer />
+</div>

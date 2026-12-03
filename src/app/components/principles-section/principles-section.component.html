@@ -1,34 +1,21 @@
-<section class="py-10 sm:py-20 border-t border-white/10 mb-8 sm:mb-14">
-  <div class="max-w-[1240px] mx-auto px-1 sm:px-6">
-    <div class="text-center max-w-[680px] mx-auto mb-8 sm:mb-14">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[0.7rem] sm:text-xs font-mono text-[#94a3b8] mb-3">
-        Core Engineering Philosophy
-      </div>
-      <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-2 sm:mb-3">
-        Built for Engineering Speed
-      </h2>
-      <p class="text-[#94a3b8] text-xs sm:text-base leading-relaxed">
-        Engineered around core values: privacy, zero friction, and high performance.
-      </p>
-    </div>
+<section class="sec">
+  <p class="eyebrow">02 / Principles</p>
+  <h2>Built for engineering speed</h2>
+  <p class="sub">Engineered around core values: privacy, zero friction, and high performance.</p>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-      @for (item of getPrinciples(); track item.title; let idx = $index) {
-        <div class="bg-[#111726]/80 backdrop-blur-md border border-white/10 hover:border-white/20 rounded-2xl p-5 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50 group">
-          <div [class]="'w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ' + getIconBg(idx) + ' border flex items-center justify-center mb-4 sm:mb-5 shadow-lg group-hover:scale-110 transition-transform'">
-            @if (item.iconSvg) {
-              <div class="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center" [innerHTML]="getSanitizedSvg(item.iconSvg)"></div>
-            } @else {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 sm:w-5 sm:h-5 text-sky-400"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            }
-          </div>
-
-          <h3 class="text-base sm:text-lg font-bold text-white mb-1.5 sm:mb-2 group-hover:text-sky-300 transition-colors">
-            {{ item.title }}
-          </h3>
-          <p class="text-xs sm:text-sm text-[#94a3b8] leading-relaxed">{{ item.description }}</p>
-        </div>
-      }
-    </div>
+  <div class="grid">
+    @for (item of items(); track item.title) {
+      <article class="card" [style.--ac]="item.accent">
+        <span class="ico">
+          @if (item.icon) {
+            <span class="svg" [innerHTML]="item.icon"></span>
+          } @else {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+          }
+        </span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.description }}</p>
+      </article>
+    }
   </div>
 </section>

@@ -1,0 +1,8 @@
+<dl class="stats">
+  @for (m of metrics(); track m.label) {
+    <div class="cell">
+      <dt>{{ m.label }}</dt>
+      <dd [style.color]="m.color">{{ m.value }}</dd>
+    </div>
+  }
+</dl>

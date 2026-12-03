@@ -1,1 +1,29 @@
-/* Navbar Scoped Styles */
+:host { display: block; }
+
+.sysbar { border-bottom: 1px solid #141c28; background: rgba(5, 7, 10, 0.8); }
+.sysbar-in {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px;
+  max-width: 1240px; margin: 0 auto; padding: 9px 24px; box-sizing: border-box;
+  font: 400 11px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8b98ad;
+}
+.ok { display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2); }
+
+.nav {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  max-width: 1240px; margin: 0 auto; padding: 18px 24px; box-sizing: border-box;
+}
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font: 600 19px/1 'Space Grotesk', sans-serif; letter-spacing: -0.01em; }
+.nav-link { font: 500 13px/1 'Inter', sans-serif; color: #aab6c8; text-decoration: none; padding: 14px 10px; }
+.nav-link:hover { color: #fff; }
+.brand:focus-visible, .nav-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Compact single bar for product pages */
+:host(.sticky-bar) { position: sticky; top: 0; z-index: 20; }
+.bar { border-bottom: 1px solid #141c28; background: rgba(5, 7, 10, 0.92); backdrop-filter: blur(10px); }
+.bar-in { display: flex; align-items: center; gap: 14px; max-width: 1240px; margin: 0 auto; padding: 0 24px; min-height: 64px; box-sizing: border-box; }
+.brand.small { font-size: 15px; gap: 8px; color: #aab6c8; }
+.brand.small:hover { color: #fff; }
+.sep { color: #3a4a63; }
+.grow { flex: 1; }
+@media (max-width: 700px) { .brand-name, .sep { display: none; } .bar-in { gap: 10px; padding: 0 16px; } }

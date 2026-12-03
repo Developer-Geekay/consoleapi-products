@@ -1,0 +1,253 @@
+<section class="card" aria-label="Node configuration">
+  <div class="tabs" role="tablist" aria-label="Config sections">
+    @for (t of tabs; track t.id) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.on]="tab() === t.id"
+        [attr.aria-selected]="tab() === t.id"
+        [attr.aria-controls]="'panel-' + t.id"
+        (click)="tab.set(t.id)"
+      >
+        {{ t.label }}
+      </button>
+    }
+  </div>
+
+  <form class="body" [formGroup]="form" (submit)="$event.preventDefault()" [id]="'panel-' + tab()" role="tabpanel">
+    @switch (tab()) {
+      @case ('content') {
+        <div>
+          <h2 class="sec-t">Identity</h2>
+          <p class="hint lead">What the card says about this product.</p>
+          <div class="grid2">
+            <label>
+              <span class="lbl">Title</span>
+              <input class="inp" type="text" formControlName="title" [attr.aria-invalid]="form.controls.title.invalid" />
+              @if (form.controls.title.invalid && form.controls.title.touched) { <span class="err">Title is required.</span> }
+            </label>
+            <label><span class="lbl">Node ID</span><input class="inp mono" type="text" formControlName="code" /></label>
+            <label><span class="lbl">Platform</span><input class="inp" type="text" formControlName="platformMeta" /></label>
+            <label>
+              <span class="lbl">Category</span>
+              <select class="inp" formControlName="category">
+                <option value="cloud">DevOps &amp; Server</option>
+                <option value="extension">Chrome Extension</option>
+                <option value="ai">AI &amp; Automation</option>
+                <option value="all">All / Generic</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <label>
+          <span class="lbl">Description</span>
+          <textarea class="inp" rows="4" formControlName="description" [attr.aria-invalid]="form.controls.description.invalid"></textarea>
+          @if (form.controls.description.invalid && form.controls.description.touched) { <span class="err">Description is required.</span> }
+        </label>
+
+        <label>
+          <span class="lbl">Tags</span>
+          <input class="inp mono" type="text" formControlName="tagsText" />
+          <span class="hint">Comma separated.</span>
+        </label>
+
+        <div class="grid2">
+          <label><span class="lbl">Status label</span><input class="inp" type="text" formControlName="status" /></label>
+          <label>
+            <span class="lbl">Status kind</span>
+            <select class="inp" formControlName="statusKind">
+              <option value="live">Live (green)</option>
+              <option value="beta">Beta (violet)</option>
+              <option value="pipeline">Pipeline (amber, button disabled)</option>
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <span class="lbl" id="icon-lbl">Icon</span>
+          <div class="grp" role="group" aria-labelledby="icon-lbl">
+            @for (ic of icons; track ic) {
+              <button type="button" class="pill" [class.on]="values().icon === ic" [attr.aria-pressed]="values().icon === ic" (click)="pick({ icon: ic })">{{ ic }}</button>
+            }
+          </div>
+          <p class="hint">A custom icon file or SVG set on the product still overrides the glyph.</p>
+        </div>
+      }
+
+      @case ('appearance') {
+        <div>
+          <h2 class="sec-t">Accent</h2>
+          <p class="hint lead">Drives the edge line, icon, status glow and button.</p>
+          <div class="grp" role="group" aria-label="Accent presets">
+            @for (a of accents; track a.value) {
+              <button
+                type="button"
+                class="sw"
+                [class.on]="values().accent === a.value"
+                [style.background]="a.value"
+                [attr.aria-label]="a.name + ' ' + a.value"
+                [attr.aria-pressed]="values().accent === a.value"
+                (click)="pick({ accent: a.value })"
+              ></button>
+            }
+          </div>
+          <div class="hex">
+            <label>
+              <span class="lbl">Custom hex</span>
+              <input class="inp mono" type="text" formControlName="accent" [attr.aria-invalid]="accentInvalid()" />
+            </label>
+            <span class="chip" [style.background]="accentInvalid() ? 'transparent' : values().accent" aria-hidden="true"></span>
+          </div>
+          @if (accentInvalid()) { <span class="err">Use a hex colour such as #5ee7ff.</span> }
+        </div>
+
+        <div>
+          <h2 class="sec-t">Frame</h2>
+          <p class="hint lead">The card chassis.</p>
+          <div class="grid2 tight" role="group" aria-label="Frame style">
+            @for (f of frames; track f.id) {
+              <button type="button" class="tile" [class.on]="values().frame === f.id" [attr.aria-pressed]="values().frame === f.id" (click)="pick({ frame: f.id })">
+                <span [class]="'fr-sw fr-' + f.id" aria-hidden="true"></span>
+                <span>
+                  <span class="tile-t">{{ f.label }}</span>
+                  <span class="tile-n">{{ f.note }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div>
+          <h2 class="sec-t">Effects</h2>
+          <p class="hint lead">Motion respects the visitor's reduced-motion setting.</p>
+          <span class="lbl" id="fx-lbl">Hover effect</span>
+          <div class="grp spaced" role="group" aria-labelledby="fx-lbl">
+            @for (f of fxOptions; track f.id) {
+              <button type="button" class="pill" [class.on]="values().fx === f.id" [attr.aria-pressed]="values().fx === f.id" (click)="pick({ fx: f.id })">{{ f.label }}</button>
+            }
+          </div>
+          <label class="swl">
+            <span>Blueprint grid overlay<small>Faint grid fading from the top edge.</small></span>
+            <span class="sw-wrap"><input class="sw-in" type="checkbox" formControlName="grid" /><span class="sw-track"></span></span>
+          </label>
+        </div>
+      }
+
+      @case ('data') {
+        <div>
+          <h2 class="sec-t">Spec table</h2>
+          <p class="hint lead">Three key/value readouts under the description.</p>
+          <label class="swl mb">
+            <span>Show spec table</span>
+            <span class="sw-wrap"><input class="sw-in" type="checkbox" formControlName="showSpecs" /><span class="sw-track"></span></span>
+          </label>
+          <div class="specs" formArrayName="specs">
+            @for (row of form.controls.specs.controls; track $index; let i = $index) {
+              <div class="spec-row" [formGroupName]="i">
+                <span class="spec-n" aria-hidden="true">0{{ i + 1 }}</span>
+                <label><span class="lbl">Key</span><input class="inp mono" type="text" formControlName="k" /></label>
+                <label><span class="lbl">Value</span><input class="inp mono" type="text" formControlName="v" /></label>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="split">
+          <h2 class="sec-t">Maturity</h2>
+          <p class="hint lead">Five-segment indicator in the card footer.</p>
+          <label class="swl mb">
+            <span>Show maturity bar</span>
+            <span class="sw-wrap"><input class="sw-in" type="checkbox" formControlName="showMaturity" /><span class="sw-track"></span></span>
+          </label>
+          <div class="grp" role="group" aria-label="Maturity level">
+            @for (n of levels; track n) {
+              <button type="button" class="pill" [class.on]="values().maturity === n" [attr.aria-pressed]="values().maturity === n" (click)="pick({ maturity: n })">{{ n }} / 5</button>
+            }
+          </div>
+        </div>
+      }
+
+      @case ('detail') {
+        <div>
+          <h2 class="sec-t">Page headline</h2>
+          <p class="hint lead">Opens at /products/ followed by the product slug. Leave everything empty to show only the basics; empty sections are not rendered.</p>
+          <div class="grid2">
+            <label><span class="lbl">Headline</span><input class="inp" type="text" formControlName="detailHeadline" placeholder="A modern control panel for" /></label>
+            <label><span class="lbl">Highlighted part</span><input class="inp" type="text" formControlName="detailAccent" placeholder="your own server." /></label>
+          </div>
+        </div>
+        <label>
+          <span class="lbl">Lead paragraph</span>
+          <textarea class="inp" rows="3" formControlName="detailLead"></textarea>
+          <span class="hint">Falls back to the product description.</span>
+        </label>
+        <label>
+          <span class="lbl">Screenshot URL</span>
+          <input class="inp mono" type="text" formControlName="detailImage" placeholder="/assets/screens/hostpanel.png" />
+        </label>
+
+        <div class="split">
+          <h2 class="sec-t">Fact strip</h2>
+          <p class="hint lead">Up to four headline facts under the hero.</p>
+          <div class="specs" formArrayName="detailFacts">
+            @for (row of form.controls.detailFacts.controls; track $index; let i = $index) {
+              <div class="spec-row" [formGroupName]="i">
+                <span class="spec-n" aria-hidden="true">0{{ i + 1 }}</span>
+                <label><span class="lbl">Label</span><input class="inp mono" type="text" formControlName="k" /></label>
+                <label><span class="lbl">Value</span><input class="inp mono" type="text" formControlName="v" /></label>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="split">
+          <h2 class="sec-t">Modules</h2>
+          <label>
+            <span class="lbl">One module per line</span>
+            <textarea class="inp mono" rows="6" formControlName="detailModules" placeholder="Hosting | Sites, files and certificates. | File Manager, SSL, Mail"></textarea>
+            <span class="hint">Format: Title | Description | item, item, item</span>
+          </label>
+        </div>
+
+        <label>
+          <span class="lbl">How it works (steps)</span>
+          <textarea class="inp mono" rows="4" formControlName="detailSteps" placeholder="Browser | What you use"></textarea>
+          <span class="hint">One step per line. Format: Title | Description</span>
+        </label>
+
+        <label>
+          <span class="lbl">Live output (terminal lines)</span>
+          <textarea class="inp mono" rows="5" formControlName="detailLog" placeholder="> Installing package: nginx"></textarea>
+          <span class="hint">One line per row. A leading "&gt;" marks a command, a leading "ok" a success line.</span>
+        </label>
+      }
+
+      @case ('publishing') {
+        <div>
+          <h2 class="sec-t">Call to action</h2>
+          <p class="hint lead">Internal routes use the Angular router; https links open in a new tab. Pipeline status disables the button.</p>
+          <div class="grid2">
+            <label><span class="lbl">Target link</span><input class="inp mono" type="text" formControlName="link" /></label>
+            <label><span class="lbl">Button text</span><input class="inp" type="text" formControlName="linkText" /></label>
+          </div>
+        </div>
+
+        <div class="split">
+          <h2 class="sec-t">Visibility</h2>
+          <label class="swl">
+            <span>Visible on public site<small>Off keeps the node as a draft.</small></span>
+            <span class="sw-wrap"><input class="sw-in" type="checkbox" formControlName="visible" /><span class="sw-track"></span></span>
+          </label>
+        </div>
+
+        <div class="danger">
+          <h2 class="danger-t">Delete node</h2>
+          <p class="hint lead">Removes this product from the database.</p>
+          <button type="button" class="btn danger-btn" (click)="remove.emit()">Delete {{ values().title }}</button>
+        </div>
+      }
+    }
+  </form>
+</section>

@@ -1,1 +1,10 @@
-/* Footer Scoped Styles */
+:host { display: block; }
+.foot { border-top: 1px solid #141c28; background: rgba(0, 0, 0, 0.4); }
+.in {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  max-width: 1240px; margin: 0 auto; padding: 28px 24px; box-sizing: border-box;
+  font: 400 12px/1.6 'JetBrains Mono', monospace; letter-spacing: 0.06em; color: #8b98ad;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #e6edf6; text-decoration: none; font: 600 14px/1 'Space Grotesk', sans-serif; letter-spacing: 0; }
+.brand:hover { color: #5ee7ff; }
+.brand:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

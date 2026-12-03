@@ -1,62 +1,20 @@
-<!-- Ambient Decorative Background -->
-<div class="ambient-bg" aria-hidden="true">
-  <div class="ambient-glow-1"></div>
-  <div class="ambient-glow-2"></div>
-  <div class="grid-pattern"></div>
-</div>
-
-<!-- Header & Top Navigation Bar -->
-<header>
-  <div class="container">
-    <div class="nav-inner">
-      <button class="mobile-menu-toggle" (click)="toggleMobileMenu()" aria-label="Toggle Navigation Menu">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-
-      <a routerLink="/" class="brand-logo">
-        <img src="assets/icons/icon48.png" alt="OutSystems DevTools Logo" class="brand-logo-img" />
-        <span class="brand-title">OutSystems DevTools <span class="dt-badge">v3.3.0</span></span>
-      </a>
-
-      <ul class="nav-links">
-        <li><a href="#features" (click)="scrollToSection($event, 'features')">Features</a></li>
-        <li><a href="#showcase" (click)="scrollToSection($event, 'showcase')">Interactive Demo</a></li>
-        <li><a href="#architecture" (click)="scrollToSection($event, 'architecture')">Architecture</a></li>
-        <li><a href="#steps" (click)="scrollToSection($event, 'steps')">Quickstart</a></li>
-      </ul>
-
-      <div class="nav-actions">
-        <a routerLink="/" class="btn btn-secondary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          Back to Hub
-        </a>
-        <a href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-          Install Extension
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile Drawer -->
-  <div [class.open]="mobileMenuOpen()" class="mobile-nav-drawer">
-    <a routerLink="/" (click)="closeMobileMenu()">← Back to ConsoleAPI Hub</a>
-    <a href="#features" (click)="scrollToSection($event, 'features')">Features</a>
-    <a href="#showcase" (click)="scrollToSection($event, 'showcase')">Interactive Demo</a>
-    <a href="#architecture" (click)="scrollToSection($event, 'architecture')">Architecture</a>
-    <a href="#steps" (click)="scrollToSection($event, 'steps')">Quickstart</a>
-  </div>
-</header>
+<div class="cyber-bg">
+<app-navbar [compact]="true">
+  <a slot="product" routerLink="/extensions/outsystems-devtool" class="brand-logo">
+    <img src="assets/icons/icon48.png" alt="" class="brand-logo-img" />
+    <span class="brand-title">OutSystems DevTools <span class="dt-badge">v3.3.0</span></span>
+  </a>
+  <ul slot="links" class="nav-links">
+    <li><a href="#features" (click)="scrollToSection($event, 'features')">Features</a></li>
+    <li><a href="#showcase" (click)="scrollToSection($event, 'showcase')">Interactive Demo</a></li>
+    <li><a href="#architecture" (click)="scrollToSection($event, 'architecture')">Architecture</a></li>
+    <li><a href="#steps" (click)="scrollToSection($event, 'steps')">Quickstart</a></li>
+  </ul>
+  <a slot="cta" href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+    Install Extension
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+  </a>
+</app-navbar>
 
 <main>
   <!-- Hero Section -->
@@ -536,22 +494,5 @@
   </section>
 </main>
 
-<!-- Footer -->
-<footer>
-  <div class="container">
-    <div class="footer-inner">
-      <div class="brand-logo">
-        <img src="assets/icons/icon32.png" alt="DevTools Logo" style="width:24px; height:24px;">
-        <span style="font-weight:700; color:var(--text-primary);">OutSystems DevTools</span>
-      </div>
-      <ul class="footer-links">
-        <li><a routerLink="/">ConsoleAPI Hub</a></li>
-        <li><a href="https://chromewebstore.google.com/detail/outsystems-devtool/lnpjlokgoheakkfofcjbnkckmdnninbb" target="_blank">Chrome Web Store</a></li>
-        <li><a href="#features">Features</a></li>
-      </ul>
-    </div>
-    <div class="footer-bottom">
-      &copy; 2026 OutSystems DevTools Community. Built for OutSystems 11 Reactive & Mobile applications.
-    </div>
-  </div>
-</footer>
+<app-footer />
+</div>

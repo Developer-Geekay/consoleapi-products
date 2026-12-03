@@ -1,0 +1,5 @@
+:host { display: grid; place-items: center; line-height: 0; }
+img { object-fit: contain; border-radius: 6px; }
+.custom { display: grid; place-items: center; }
+/* innerHTML content carries no encapsulation attribute, hence ::ng-deep */
+.custom ::ng-deep svg { width: 100%; height: 100%; }

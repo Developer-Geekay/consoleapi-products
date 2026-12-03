@@ -1,173 +1,201 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { ProductService } from '../../core/services/product.service';
 import { AuthService } from '../../core/services/auth.service';
-import { AnalyticsService } from '../../core/services/analytics.service';
-import { ProductData } from '../../core/models/product.model';
-import { AdminProductModalComponent } from '../../components/admin-product-modal/admin-product-modal.component';
+import { AdminDraft, createDraft, fromProduct, toPayload } from '../../core/models/admin-draft';
+import { AdminNodeListComponent, MoveEvent } from '../../components/admin-node-list/admin-node-list.component';
+import { AdminNodeEditorComponent } from '../../components/admin-node-editor/admin-node-editor.component';
+import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { AdminAnalyticsComponent } from '../../components/admin-analytics/admin-analytics.component';
+
+interface Notice {
+  type: 'success' | 'error';
+  text: string;
+}
+
+/** Comparable form of every draft; `order` always follows list position. */
+function snapshot(drafts: AdminDraft[]): Map<string, string> {
+  return new Map(drafts.map((d, i) => [d.uid, JSON.stringify({ ...d, order: i + 1 })]));
+}
 
 @Component({
   selector: 'app-admin-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, AdminProductModalComponent],
+  imports: [RouterLink, AdminNodeListComponent, AdminNodeEditorComponent, ProductCardComponent, AdminAnalyticsComponent],
   templateUrl: './admin-dashboard.component.html',
-  styleUrl: './admin-dashboard.component.css'
+  styleUrl: './admin-dashboard.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboardComponent implements OnInit {
-  productService = inject(ProductService);
-  analyticsService = inject(AnalyticsService);
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  protected readonly productService = inject(ProductService);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  activeTab: 'products' | 'analytics' = 'products';
-  isModalOpen = false;
-  editingProduct: ProductData | null = null;
-  searchFilter = '';
-  categoryFilter = 'all';
-  message: { type: 'success' | 'error'; text: string } | null = null;
+  protected readonly view = signal<'nodes' | 'analytics'>('nodes');
+  protected readonly drafts = signal<AdminDraft[]>([]);
+  private readonly baseline = signal<AdminDraft[]>([]);
+  protected readonly selectedUid = signal('');
+  protected readonly revision = signal(0);
+  protected readonly previewHover = signal(false);
+  protected readonly previewMobile = signal(false);
+  protected readonly isSaving = signal(false);
+  protected readonly notice = signal<Notice | null>(null);
+  private newCounter = 0;
+
+  protected readonly selected = computed<AdminDraft | undefined>(
+    () => this.drafts().find((d) => d.uid === this.selectedUid()) ?? this.drafts()[0],
+  );
+
+  protected readonly dirtyUids = computed<ReadonlySet<string>>(() => {
+    const base = snapshot(this.baseline());
+    const dirty = new Set<string>();
+    snapshot(this.drafts()).forEach((json, uid) => {
+      if (base.get(uid) !== json) dirty.add(uid);
+    });
+    return dirty;
+  });
+
+  protected readonly isDirty = computed(() => this.dirtyUids().size > 0);
+
+  protected readonly payload = computed(() => {
+    const draft = this.selected();
+    if (!draft) return '';
+    const order = this.drafts().indexOf(draft) + 1;
+    return JSON.stringify(toPayload({ ...draft, order }), null, 2);
+  });
 
   ngOnInit(): void {
-    this.fetchData();
-    this.loadAnalytics();
+    this.load();
   }
 
-  fetchData() {
-    this.productService.fetchProducts().subscribe();
+  protected load(keepIndex = 0): void {
+    this.productService.fetchProducts(true).subscribe(() => {
+      const list = [...this.productService.products()]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map(fromProduct);
+      this.drafts.set(list);
+      this.baseline.set(structuredClone(list));
+      this.selectedUid.set(list[Math.min(keepIndex, list.length - 1)]?.uid ?? '');
+      this.revision.update((n) => n + 1);
+    });
   }
 
-  loadAnalytics() {
-    this.analyticsService.fetchAnalytics().subscribe();
-  }
-
-  switchTab(tab: 'products' | 'analytics') {
-    this.activeTab = tab;
-    if (tab === 'analytics') {
-      this.loadAnalytics();
-    }
-  }
-
-  handleLogout() {
+  protected handleLogout(): void {
     this.authService.logout().subscribe(() => {
       this.router.navigate(['/admin/login']);
     });
   }
 
-  openAddModal() {
-    this.editingProduct = null;
-    this.isModalOpen = true;
+  protected onChanged(patch: Partial<AdminDraft>): void {
+    const uid = this.selectedUid() || this.drafts()[0]?.uid;
+    this.drafts.update((list) =>
+      list.map((d) =>
+        d.uid === uid ? { ...d, ...patch, card: { ...d.card, ...patch.card }, detail: { ...d.detail, ...patch.detail } } : d,
+      ),
+    );
   }
 
-  openEditModal(product: ProductData) {
-    this.editingProduct = product;
-    this.isModalOpen = true;
+  protected onSelect(uid: string): void {
+    this.selectedUid.set(uid);
   }
 
-  handleSave(productData: Partial<ProductData>) {
-    if (this.editingProduct && this.editingProduct._id) {
-      this.productService.updateProduct(this.editingProduct._id, productData).subscribe({
-        next: (res) => {
-          if (res.success) {
-            this.message = { type: 'success', text: `Product updated successfully!` };
-            this.fetchData();
-          } else {
-            this.message = { type: 'error', text: res.error || 'Update failed' };
-          }
-        }
-      });
-    } else {
-      this.productService.createProduct(productData).subscribe({
-        next: (res) => {
-          if (res.success) {
-            this.message = { type: 'success', text: `New product added to MongoDB!` };
-            this.fetchData();
-          } else {
-            this.message = { type: 'error', text: res.error || 'Create failed' };
-          }
-        }
-      });
+  protected onMove(event: MoveEvent): void {
+    this.drafts.update((list) => {
+      const from = list.findIndex((d) => d.uid === event.uid);
+      const to = from + event.direction;
+      if (from < 0 || to < 0 || to >= list.length) return list;
+      const next = [...list];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next;
+    });
+  }
+
+  protected onToggleVisible(uid: string): void {
+    this.drafts.update((list) => list.map((d) => (d.uid === uid ? { ...d, isFeatured: d.isFeatured === false } : d)));
+  }
+
+  protected onAdd(): void {
+    const draft = createDraft(`new-${++this.newCounter}`, this.drafts().length + 1);
+    this.drafts.update((list) => [...list, draft]);
+    this.selectedUid.set(draft.uid);
+  }
+
+  protected onDiscard(): void {
+    this.drafts.set(structuredClone(this.baseline()));
+    this.revision.update((n) => n + 1);
+    this.notice.set(null);
+  }
+
+  protected onDelete(): void {
+    const draft = this.selected();
+    if (!draft || !confirm(`Are you sure you want to delete "${draft.title}"?`)) return;
+
+    const index = this.drafts().indexOf(draft);
+    const removeLocally = () => {
+      this.drafts.update((list) => list.filter((d) => d.uid !== draft.uid));
+      this.baseline.update((list) => list.filter((d) => d.uid !== draft.uid));
+      this.selectedUid.set(this.drafts()[Math.max(0, index - 1)]?.uid ?? '');
+      this.revision.update((n) => n + 1);
+    };
+
+    if (!draft._id) {
+      removeLocally();
+      return;
     }
-  }
-
-  handleDelete(id: string, title: string) {
-    if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
-    this.productService.deleteProduct(id).subscribe({
+    this.productService.deleteProduct(draft._id).subscribe({
       next: (res) => {
         if (res.success) {
-          this.message = { type: 'success', text: `"${title}" deleted successfully.` };
-          this.fetchData();
+          removeLocally();
+          this.notice.set({ type: 'success', text: `"${draft.title}" deleted.` });
         } else {
-          this.message = { type: 'error', text: res.error || 'Delete failed' };
+          this.notice.set({ type: 'error', text: res.error || 'Delete failed' });
         }
-      }
+      },
+      error: () => this.notice.set({ type: 'error', text: 'Delete failed' }),
     });
   }
 
-  handleReSeed() {
-    if (!confirm('Re-seeding will reset the database to default initial products. Continue?')) return;
-    this.productService.reSeedDatabase().subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.message = { type: 'success', text: 'Database re-seeded successfully!' };
-          this.fetchData();
-        }
-      }
-    });
-  }
-
-  handleClearAnalytics() {
-    if (!confirm('Are you sure you want to clear all analytics tracking history? This action cannot be undone.')) return;
-    this.analyticsService.clearAnalytics().subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.message = { type: 'success', text: 'Analytics history cleared successfully!' };
-        }
-      }
-    });
-  }
-
-  getFilteredProducts(): ProductData[] {
-    const list = this.productService.products();
-    return list.filter((p) => {
-      const matchesCat = this.categoryFilter === 'all' || p.category === this.categoryFilter;
-      const q = this.searchFilter.toLowerCase().trim();
-      const matchesQuery =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q) ||
-        p.tags?.some((t) => t.toLowerCase().includes(q));
-
-      return matchesCat && matchesQuery;
-    });
-  }
-
-  getTotalCount(): number { return this.productService.products().length; }
-  getLiveCount(): number { return this.productService.products().filter((p) => p.status.toLowerCase().includes('live')).length; }
-  getExtensionCount(): number { return this.productService.products().filter((p) => p.category === 'extension').length; }
-  getCloudCount(): number { return this.productService.products().filter((p) => p.category === 'cloud').length; }
-  getAiCount(): number { return this.productService.products().filter((p) => p.category === 'ai').length; }
-
-  getTopVisitedPage(): string {
-    const summary = this.analyticsService.summary();
-    if (summary && summary.topPages && summary.topPages.length > 0) {
-      return summary.topPages[0].path;
+  protected onPublish(): void {
+    const list = this.drafts();
+    const invalid = list.find((d) => !d.title.trim() || !d.description.trim());
+    if (invalid) {
+      this.selectedUid.set(invalid.uid);
+      this.notice.set({ type: 'error', text: `"${invalid.title || 'Untitled'}" needs a title and a description.` });
+      return;
     }
-    return 'N/A';
-  }
 
-  formatRelativeTime(dateString: string): string {
-    if (!dateString) return 'Just now';
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffSec = Math.floor(diffMs / 1000);
-    if (diffSec < 60) return `${diffSec}s ago`;
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) return `${diffMin}m ago`;
-    const diffHr = Math.floor(diffMin / 60);
-    if (diffHr < 24) return `${diffHr}h ago`;
-    const diffDays = Math.floor(diffHr / 24);
-    return `${diffDays}d ago`;
+    const dirty = this.dirtyUids();
+    const requests = list
+      .map((draft, i) => ({ draft, order: i + 1 }))
+      .filter(({ draft }) => dirty.has(draft.uid))
+      .map(({ draft, order }) => {
+        const payload = toPayload({ ...draft, order });
+        return draft._id
+          ? this.productService.updateProduct(draft._id, payload)
+          : this.productService.createProduct(payload);
+      });
+    if (!requests.length) return;
+
+    this.isSaving.set(true);
+    this.notice.set(null);
+    const current = this.selected();
+    const keepIndex = current ? Math.max(0, list.indexOf(current)) : 0;
+
+    forkJoin(requests).subscribe({
+      next: (results) => {
+        this.isSaving.set(false);
+        const failed = results.find((r) => !r.success);
+        if (failed) {
+          this.notice.set({ type: 'error', text: failed.error || 'Some changes could not be saved' });
+          return;
+        }
+        this.notice.set({ type: 'success', text: `Published ${results.length} change${results.length === 1 ? '' : 's'}.` });
+        this.load(keepIndex);
+      },
+      error: (err) => {
+        this.isSaving.set(false);
+        this.notice.set({ type: 'error', text: err?.error?.error || 'Publishing failed' });
+      },
+    });
   }
 }

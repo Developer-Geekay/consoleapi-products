@@ -1,40 +1,43 @@
-import { Component, Input, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SafeHtml } from '@angular/platform-browser';
 import { ProductData } from '../../core/models/product.model';
-import { SvgSanitizerService } from '../../core/services/svg-sanitizer.service';
+import { hasDetailContent, resolveCard, resolveStatusKind } from '../../core/models/card-config';
+import { ProductIconComponent } from '../product-icon/product-icon.component';
+
+const MATURITY_SEGMENTS = [1, 2, 3, 4, 5] as const;
 
 @Component({
   selector: 'app-product-card',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink, ProductIconComponent],
   templateUrl: './product-card.component.html',
-  styleUrl: './product-card.component.css'
+  styleUrl: './product-card.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block h-full' },
 })
 export class ProductCardComponent {
-  @Input({ required: true }) product!: ProductData;
+  readonly product = input.required<ProductData>();
+  /** Renders the hover state permanently (used by the backoffice preview). */
+  readonly forceHover = input(false);
 
-  private svgSanitizer = inject(SvgSanitizerService);
-  imgError = false;
+  protected readonly card = computed(() => resolveCard(this.product()));
+  protected readonly statusKind = computed(() => resolveStatusKind(this.product()));
+  protected readonly isPipeline = computed(() => this.statusKind() === 'pipeline');
+  protected readonly isExternal = computed(() => this.product().link.startsWith('http'));
+  protected readonly segments = MATURITY_SEGMENTS;
 
-  getSanitizedSvg(svg: string): SafeHtml {
-    // iconSvg is API-writable; DOMPurify strips scripts/handlers before we trust it.
-    return this.svgSanitizer.trustSvg(svg);
-  }
+  protected readonly rootClass = computed(() => {
+    const c = this.card();
+    return [
+      'pc',
+      `frame-${c.frame}`,
+      `fx-${c.fx}`,
+      c.grid ? 'grid-on' : '',
+      this.forceHover() ? 'is-hover' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  });
 
-  isExternal(link: string): boolean {
-    return link.startsWith('http');
-  }
-
-  getFallbackType(): string {
-    const s = (this.product.cardStyleClass || '').toLowerCase();
-    const t = (this.product.title || '').toLowerCase();
-
-    if (s.includes('hostpanel') || t.includes('hostpanel')) return 'hostpanel';
-    if (s.includes('osdevtools') || t.includes('outsystems')) return 'osdevtools';
-    if (s.includes('tripwire') || t.includes('tripwire')) return 'tripwire';
-    if (s.includes('ai') || t.includes('ai')) return 'ai';
-    return 'comingsoon';
-  }
+  /** Cards link their title to the product page once it has detail content. */
+  protected readonly hasDetail = computed(() => hasDetailContent(this.product().detail) && !!this.product().slug);
 }

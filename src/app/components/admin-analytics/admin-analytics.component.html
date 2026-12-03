@@ -1,0 +1,88 @@
+<section class="wrap" aria-label="Site analytics">
+  <div class="bar">
+    <div>
+      <h2>Site analytics</h2>
+      <p class="hint">First-party and cookie-free. No IP addresses are stored, and visitors who send Do Not Track are not counted.</p>
+    </div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Date range">
+        @for (r of ranges; track r) {
+          <button type="button" [class.on]="range() === r" [attr.aria-pressed]="range() === r" (click)="setRange(r)">{{ r }} days</button>
+        }
+      </div>
+      <button type="button" class="btn danger" (click)="clearData()">Clear data</button>
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="notice" role="alert">{{ e }} <button type="button" class="btn" (click)="load()">Retry</button></div>
+  }
+
+  @if (summary(); as s) {
+    <dl class="kpis">
+      <div class="kpi"><dt>Page views</dt><dd>{{ s.views | number }}</dd></div>
+      <div class="kpi"><dt>Visitors</dt><dd>{{ s.visitors | number }}</dd></div>
+      <div class="kpi"><dt>Views today</dt><dd>{{ s.todayViews | number }}</dd></div>
+      <div class="kpi"><dt>Average per day</dt><dd>{{ average() | number }}</dd></div>
+    </dl>
+
+    <div class="panel">
+      <div class="ph"><span>Views per day</span><span>{{ s.series[0].date }} → {{ s.series[s.series.length - 1].date }}</span></div>
+      <div class="chart" role="img" [attr.aria-label]="chartLabel()">
+        @for (d of bars(); track d.date) {
+          <div class="col" [title]="d.date + ': ' + d.views + ' views, ' + d.visitors + ' visitors'">
+            <span class="b" [style.height.%]="d.height"></span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="ph"><span>Top pages</span></div>
+        <ul class="meters">
+          @for (m of pages(); track m.label) {
+            <li><span class="l">{{ m.label }}</span><span class="v">{{ m.views | number }}</span><span class="m"><i [style.width.%]="m.share"></i></span></li>
+          } @empty {
+            <li class="empty">No page views recorded yet.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><span>Sources</span></div>
+        <ul class="meters">
+          @for (m of sources(); track m.label) {
+            <li><span class="l">{{ m.label }}</span><span class="v">{{ m.views | number }}</span><span class="m"><i [style.width.%]="m.share"></i></span></li>
+          } @empty {
+            <li class="empty">No data.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><span>Devices</span></div>
+        <ul class="meters">
+          @for (m of devices(); track m.label) {
+            <li><span class="l">{{ m.label }}</span><span class="v">{{ m.share }}%</span><span class="m"><i [style.width.%]="m.share"></i></span></li>
+          } @empty {
+            <li class="empty">No data.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><span>Browsers</span></div>
+        <ul class="meters">
+          @for (m of browsers(); track m.label) {
+            <li><span class="l">{{ m.label }}</span><span class="v">{{ m.share }}%</span><span class="m"><i [style.width.%]="m.share"></i></span></li>
+          } @empty {
+            <li class="empty">No data.</li>
+          }
+        </ul>
+      </section>
+    </div>
+  } @else if (isLoading()) {
+    <p class="loading" aria-busy="true">Loading analytics…</p>
+  }
+</section>

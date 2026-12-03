@@ -1,0 +1,110 @@
+<div class="map" role="img" aria-label="HostPanel overview: the host in the centre with its database, tools, storage, web services and core services around it. Sample data.">
+  <!-- Database -->
+  <section class="group db">
+    <header class="gh">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path [attr.d]="path('database')" /></svg>
+      <b>Database</b><span>1 installed</span>
+    </header>
+    <div class="cells one">
+      @for (i of database; track i.name) {
+        <div class="cell">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path [attr.d]="path(i.icon)" /></svg>
+          <b>{{ i.name }}</b><small>{{ i.note }}</small>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Internet -->
+  <section class="net">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path [attr.d]="path('globe')" /></svg></span>
+    <div><b>Internet</b><small>{{ internet.ports }}</small><small class="mono">{{ internet.traffic }}</small></div>
+  </section>
+
+  <!-- Storage -->
+  <section class="group st">
+    <header class="gh">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path [attr.d]="path('folder')" /></svg>
+      <b>Storage</b><span>2 installed</span>
+    </header>
+    <div class="cells">
+      @for (i of storage; track i.name) {
+        <div class="cell">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path [attr.d]="path(i.icon)" /></svg>
+          <b>{{ i.name }}</b><small>{{ i.note }}</small>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="group tools">
+    <header class="gh">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path [attr.d]="path('gear')" /></svg>
+      <b>Tools</b><span>4 installed</span>
+    </header>
+    <div class="cells">
+      @for (i of tools; track i.name) {
+        <div class="cell">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path [attr.d]="path(i.icon)" /></svg>
+          <b>{{ i.name }}</b><small>{{ i.note }}</small>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Host -->
+  <section class="host">
+    <div class="gauges">
+      @for (g of gauges; track g.label) {
+        <div class="gauge">
+          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="var(--track, #222d3f)" stroke-width="3" />
+            <circle cx="12" cy="12" r="10" fill="none" stroke="var(--ac, #5ee7ff)" stroke-width="3" stroke-linecap="round" [attr.stroke-dasharray]="dash(g.pct)" transform="rotate(-90 12 12)" />
+          </svg>
+          <div><b>{{ g.value }}<i>{{ g.unit }}</i></b><small>{{ g.label }}</small>@if (g.note) { <small>{{ g.note }}</small> }</div>
+        </div>
+      }
+      <div class="gauge">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--ac, #5ee7ff)" stroke-width="1.8" aria-hidden="true"><path [attr.d]="path('load')" /></svg>
+        <div><b>{{ load.value }}</b><small>{{ load.label }}</small></div>
+      </div>
+    </div>
+    <div class="hostrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path [attr.d]="path('host')" /></svg>
+      <div><b>{{ host.name }}</b><small>{{ host.detail }}</small></div>
+      <span class="live"><i></i><i></i><i class="off"></i></span>
+    </div>
+  </section>
+
+  <!-- Web services -->
+  <section class="svc" aria-label="Web services">
+    @for (i of services; track i.name) {
+      <div class="row">
+        @if (isLetter(i.icon)) {
+          <span class="badge">{{ i.icon }}</span>
+        } @else {
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path [attr.d]="path(i.icon)" /></svg>
+        }
+        <div><b>{{ i.name }}</b><small>{{ i.note }}</small></div>
+        <span class="ok" aria-hidden="true"></span>
+      </div>
+    }
+  </section>
+
+  <!-- Core services -->
+  <section class="group core">
+    <header class="gh">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
+      <b>Core services</b><span>shared by every module</span>
+    </header>
+    <div class="cells four">
+      @for (i of core; track i.name) {
+        <div class="cell">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path [attr.d]="path(i.icon)" /></svg>
+          <b>{{ i.name }}</b><small>{{ i.note }}</small>
+        </div>
+      }
+    </div>
+  </section>
+</div>

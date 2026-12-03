@@ -1,0 +1,41 @@
+<section class="panel" aria-label="Product nodes">
+  <div class="ph"><span>Nodes · {{ rows().length }}</span><span>{{ visibleCount() }} visible</span></div>
+
+  <ul class="rows">
+    @for (r of rows(); track r.uid; let i = $index; let first = $first; let last = $last) {
+      <li class="row" [class.sel]="r.uid === selectedUid()">
+        <button type="button" class="row-main" [attr.aria-current]="r.uid === selectedUid()" (click)="select.emit(r.uid)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#3a4a63" aria-hidden="true">
+            <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
+          </svg>
+          <span class="bar" [style.background]="r.accent" aria-hidden="true"></span>
+          <span class="txt">
+            <span class="name" [class.dim]="!r.visible">{{ r.title }}</span>
+            <span class="meta">{{ r.code }} · {{ r.state }}@if (r.dirty) { · <em>edited</em> }</span>
+          </span>
+        </button>
+        <button type="button" class="mini" [attr.aria-label]="'Move ' + r.title + ' up'" [disabled]="first" (click)="move.emit({ uid: r.uid, direction: -1 })">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+        </button>
+        <button type="button" class="mini" [attr.aria-label]="'Move ' + r.title + ' down'" [disabled]="last" (click)="move.emit({ uid: r.uid, direction: 1 })">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <button
+          type="button"
+          class="mini"
+          [class.on]="r.visible"
+          [attr.aria-label]="'Toggle visibility of ' + r.title"
+          [attr.aria-pressed]="r.visible"
+          (click)="toggleVisible.emit(r.uid)"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <div class="foot">
+    <button type="button" class="btn ghost" (click)="add.emit()">+ New node</button>
+    <p class="hint">Order here is the order on the public grid. Hidden nodes stay in the database but are not rendered.</p>
+  </div>
+</section>

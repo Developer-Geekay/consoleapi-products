@@ -1,34 +1,19 @@
-export interface PageVisit {
-  _id?: string;
-  path: string;
-  fullUrl?: string;
-  referrer?: string;
-  userAgent?: string;
-  ip?: string;
-  deviceType?: 'Desktop' | 'Mobile' | 'Tablet' | 'Bot';
-  browser?: string;
-  timestamp: string;
+export interface DaySeries {
+  date: string;
+  views: number;
+  visitors: number;
 }
 
-export interface TopPageMetric {
-  path: string;
-  count: number;
-  percentage: number;
-  lastVisited: string;
-}
-
-export interface DeviceBreakdown {
-  Desktop: number;
-  Mobile: number;
-  Tablet: number;
-  Bot: number;
-}
-
+/** First-party site analytics shown in the backoffice. */
 export interface AnalyticsSummary {
-  totalVisits: number;
-  uniqueVisitors: number;
-  todayVisits: number;
-  topPages: TopPageMetric[];
-  deviceBreakdown: DeviceBreakdown;
-  recentVisits: PageVisit[];
+  days: number;
+  views: number;
+  /** Visitor ids rotate daily, so this is the sum of each day's unique visitors. */
+  visitors: number;
+  todayViews: number;
+  series: DaySeries[];
+  topPages: { path: string; views: number }[];
+  sources: { source: string; views: number }[];
+  devices: Record<string, number>;
+  browsers: { name: string; views: number }[];
 }

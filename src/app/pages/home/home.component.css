@@ -1,1 +1,27 @@
-/* Home Page Scoped Styles */
+/* Home page layout. Card visuals live in the product-card component. */
+.catalog-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.eyebrow { margin: 0; font: 500 11px/1 'JetBrains Mono', monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #5ee7ff; }
+.catalog-title { margin: 12px 0 0; font: 600 36px/1.1 'Space Grotesk', sans-serif; letter-spacing: -0.02em; color: #fff; }
+.rule { height: 1px; margin: 24px 0 28px; background: linear-gradient(90deg, #2f3d54, transparent); }
+
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 24px; align-items: stretch; margin-bottom: 80px; }
+.skeleton { height: 520px; border: 1px solid #1c2533; border-radius: 6px; background: #0a0e14; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; padding: 14px 16px;
+  color: #ff8a96; border: 1px solid #6b2a33; border-radius: 6px; background: rgba(255, 107, 122, 0.06); font-size: 14px;
+}
+.btn-ghost, .btn-pri {
+  min-height: 44px; padding: 0 18px; font: 600 14px/1 'Space Grotesk', sans-serif; border-radius: 6px; cursor: pointer;
+}
+.btn-ghost { color: #e6edf6; background: transparent; border: 1px solid #2f3d54; }
+.btn-ghost:hover { border-color: #5ee7ff; color: #5ee7ff; }
+.btn-pri { color: #04121a; background: #5ee7ff; border: 1px solid #5ee7ff; }
+.btn-pri:hover { background: #fff; }
+.btn-ghost:focus-visible, .btn-pri:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.empty { max-width: 560px; margin: 0 auto 80px; padding: 48px 24px; text-align: center; border: 1px dashed #2f3d54; border-radius: 6px; }
+.empty h3 { margin: 0 0 8px; font: 600 20px/1.2 'Space Grotesk', sans-serif; color: #fff; }
+.empty p { margin: 0 0 24px; font-size: 14px; color: #aab6c8; }

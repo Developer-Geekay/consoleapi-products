@@ -43,11 +43,13 @@ export class ProductService {
     });
   });
 
-  fetchProducts(): Observable<any> {
+  /** `includeHidden` lists drafts too; the server only honours it for an admin session. */
+  fetchProducts(includeHidden = false): Observable<any> {
     this.isLoading.set(true);
     this.error.set(null);
 
-    return this.http.get<any>('/api/products').pipe(
+    const params = includeHidden ? { includeHidden: 'true' } : undefined;
+    return this.http.get<any>('/api/products', { params }).pipe(
       tap((res) => {
         if (res.success) {
           this.products.set(res.data || []);
@@ -78,7 +80,5 @@ export class ProductService {
     return this.http.delete<any>(`/api/products/${id}`);
   }
 
-  reSeedDatabase(): Observable<any> {
-    return this.http.post<any>('/api/seed', {});
-  }
+
 }

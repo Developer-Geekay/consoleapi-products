@@ -3,18 +3,68 @@ const path = require('path');
 const fs = require('fs');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const mongoose = require('mongoose');
 
 const { connectToDatabase } = require('./lib/mongodb');
 const Product = require('./models/Product');
 const Principle = require('./models/Principle');
 const PageVisit = require('./models/PageVisit');
-const { initialProducts, initialPrinciples } = require('./seedData');
+const {
+  SESSION_TTL_MS,
+  SECRET_IS_EPHEMERAL,
+  safeEqual,
+  createSessionToken,
+  verifySessionToken,
+  visitorHash,
+} = require('./lib/session');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const COOKIE_NAME = "consoleapi_admin_session";
+// Credentials come from the environment only. With no ADMIN_PASSWORD the admin login stays disabled.
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "***REMOVED***";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+
+if (!ADMIN_PASSWORD) {
+  console.warn("ADMIN_PASSWORD is not set: the backoffice login is disabled until it is configured.");
+}
+if (SECRET_IS_EPHEMERAL) {
+  console.warn("SESSION_SECRET is not set: using a random secret, so admin sessions end when the server restarts.");
+}
+
+function isAdminRequest(req) {
+  return verifySessionToken(req.cookies[COOKIE_NAME]);
+}
+
+function requireAdmin(req, res, next) {
+  if (isAdminRequest(req)) return next();
+  return res.status(401).json({ success: false, error: "Authentication required" });
+}
+
+// Naive in-memory throttle for login attempts: 10 failures per 15 minutes per client address.
+const loginFailures = new Map();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 10;
+
+function loginThrottled(ip) {
+  const entry = loginFailures.get(ip);
+  if (!entry || Date.now() - entry.first > LOGIN_WINDOW_MS) return false;
+  return entry.count >= LOGIN_MAX_FAILURES;
+}
+
+function recordLoginFailure(ip) {
+  const entry = loginFailures.get(ip);
+  if (!entry || Date.now() - entry.first > LOGIN_WINDOW_MS) {
+    loginFailures.set(ip, { first: Date.now(), count: 1 });
+  } else {
+    entry.count += 1;
+  }
+}
+
+// Behind a reverse proxy set TRUST_PROXY=1 so req.ip / req.secure reflect the real client.
+if (process.env.TRUST_PROXY) {
+  app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+}
 
 app.use(cors());
 app.use(express.json());
@@ -55,58 +105,8 @@ function detectBrowser(userAgent = '') {
   return 'Other';
 }
 
-async function recordVisit({ path: visitPath, fullUrl, referrer, userAgent, ip }) {
-  try {
-    if (!visitPath || visitPath.startsWith('/api') || visitPath.includes('.')) {
-      return;
-    }
-    await connectToDatabase();
-
-    // Deduplication check: check if same IP visited same path within last 3 seconds
-    const threeSecAgo = new Date(Date.now() - 3000);
-    const existing = await PageVisit.findOne({
-      ip,
-      path: visitPath,
-      timestamp: { $gte: threeSecAgo },
-    });
-
-    if (existing) return;
-
-    const deviceType = detectDeviceType(userAgent);
-    const browser = detectBrowser(userAgent);
-
-    await PageVisit.create({
-      path: visitPath,
-      fullUrl: fullUrl || visitPath,
-      referrer: referrer || '',
-      userAgent: userAgent || '',
-      ip: ip || '',
-      deviceType,
-      browser,
-      timestamp: new Date(),
-    });
-  } catch (err) {
-    console.error("Error recording page visit:", err.message);
-  }
-}
-
-// Server-side page visit logger for direct HTML requests
-app.use((req, res, next) => {
-  if (req.method === 'GET' && !req.path.startsWith('/api')) {
-    const ext = path.extname(req.path);
-    if (!ext || ext === '.html') {
-      const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
-      recordVisit({
-        path: req.path,
-        fullUrl: req.originalUrl,
-        referrer: req.headers['referer'] || req.headers['referrer'] || '',
-        userAgent: req.headers['user-agent'] || '',
-        ip: Array.isArray(clientIp) ? clientIp[0] : clientIp,
-      });
-    }
-  }
-  next();
-});
+// Page views are recorded first-party by POST /api/analytics/visit (see the ANALYTICS section below)
+// and read back in the backoffice. No third-party analytics service is involved.
 
 /* ==========================================
    API ENDPOINTS
@@ -117,17 +117,14 @@ app.get('/api/products', async (req, res) => {
   try {
     await connectToDatabase();
 
-    // Auto-seed if database is empty
-    const count = await Product.countDocuments();
-    if (count === 0) {
-      console.log("Database empty. Auto-seeding initial products...");
-      await Product.insertMany(initialProducts);
-      await Principle.insertMany(initialPrinciples);
-    }
-
     const { category, q, search } = req.query;
     const query = q || search;
     const filter = {};
+
+    // Hidden products (isFeatured === false) are drafts: only the backoffice may list them.
+    const includeHidden = req.query.includeHidden === "true" && isAdminRequest(req);
+    const visibility = includeHidden ? {} : { isFeatured: { $ne: false } };
+    Object.assign(filter, visibility);
 
     if (category && category !== "all") {
       filter.$or = [{ category: category }, { category: "all" }];
@@ -148,7 +145,7 @@ app.get('/api/products', async (req, res) => {
 
     const products = await Product.find(filter).sort({ order: 1, createdAt: -1 });
 
-    const allProducts = await Product.find({});
+    const allProducts = await Product.find(visibility);
     const counts = {
       all: allProducts.length,
       extension: allProducts.filter((p) => p.category === "extension").length,
@@ -171,7 +168,7 @@ app.get('/api/products', async (req, res) => {
 });
 
 // 2. POST /api/products
-app.post('/api/products', async (req, res) => {
+app.post('/api/products', requireAdmin, async (req, res) => {
   try {
     await connectToDatabase();
     const body = req.body;
@@ -203,8 +200,13 @@ app.get('/api/products/:id', async (req, res) => {
   try {
     await connectToDatabase();
     const { id } = req.params;
-    const product = await Product.findOne({ $or: [{ _id: id }, { slug: id }] });
-    if (!product) return res.status(404).json({ success: false, error: "Product not found" });
+    // A slug is not a valid ObjectId, so only query _id when the value could be one.
+    const match = mongoose.isValidObjectId(id) ? { $or: [{ _id: id }, { slug: id }] } : { slug: id };
+    const product = await Product.findOne(match);
+    // Drafts (isFeatured === false) are only visible to an admin session.
+    if (!product || (product.isFeatured === false && !isAdminRequest(req))) {
+      return res.status(404).json({ success: false, error: "Product not found" });
+    }
     return res.json({ success: true, data: product });
   } catch (error) {
     return res.status(500).json({ success: false, error: error.message });
@@ -212,7 +214,7 @@ app.get('/api/products/:id', async (req, res) => {
 });
 
 // 4. PUT /api/products/:id
-app.put('/api/products/:id', async (req, res) => {
+app.put('/api/products/:id', requireAdmin, async (req, res) => {
   try {
     await connectToDatabase();
     const { id } = req.params;
@@ -225,7 +227,7 @@ app.put('/api/products/:id', async (req, res) => {
 });
 
 // 5. DELETE /api/products/:id
-app.delete('/api/products/:id', async (req, res) => {
+app.delete('/api/products/:id', requireAdmin, async (req, res) => {
   try {
     await connectToDatabase();
     const { id } = req.params;
@@ -237,41 +239,43 @@ app.delete('/api/products/:id', async (req, res) => {
   }
 });
 
-// 6. POST /api/seed
-app.post('/api/seed', async (req, res) => {
-  try {
-    await connectToDatabase();
-    await Product.deleteMany({});
-    await Principle.deleteMany({});
-    const products = await Product.insertMany(initialProducts);
-    const principles = await Principle.insertMany(initialPrinciples);
-    return res.json({ success: true, message: "Seeded successfully", productsCount: products.length });
-  } catch (error) {
-    return res.status(500).json({ success: false, error: error.message });
-  }
-});
 
 // 7. AUTH ENDPOINTS
 app.get('/api/admin/auth', (req, res) => {
-  const token = req.cookies[COOKIE_NAME];
-  if (token === "authenticated_admin_session_valid") {
+  if (isAdminRequest(req)) {
     return res.json({ authenticated: true });
   }
   return res.status(401).json({ authenticated: false });
 });
 
 app.post('/api/admin/auth', (req, res) => {
-  const { username, password } = req.body;
-  if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-    res.cookie(COOKIE_NAME, "authenticated_admin_session_valid", {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7 * 1000,
-    });
-    return res.json({ success: true, message: "Authenticated" });
+  if (!ADMIN_PASSWORD) {
+    return res.status(503).json({ success: false, error: "Admin login is not configured on this server" });
   }
-  return res.status(401).json({ success: false, error: "Invalid username or password" });
+  if (loginThrottled(req.ip)) {
+    return res.status(429).json({ success: false, error: "Too many attempts. Try again later." });
+  }
+
+  const { username, password } = req.body || {};
+  const valid =
+    typeof username === 'string' &&
+    typeof password === 'string' &&
+    safeEqual(username, ADMIN_USERNAME) &&
+    safeEqual(password, ADMIN_PASSWORD);
+
+  if (!valid) {
+    recordLoginFailure(req.ip);
+    return res.status(401).json({ success: false, error: "Invalid username or password" });
+  }
+
+  res.cookie(COOKIE_NAME, createSessionToken(username), {
+    httpOnly: true,
+    // Behind a TLS-terminating proxy (set TRUST_PROXY) the cookie is only sent over HTTPS.
+    secure: req.secure,
+    sameSite: "lax",
+    maxAge: SESSION_TTL_MS,
+  });
+  return res.json({ success: true, message: "Authenticated" });
 });
 
 app.delete('/api/admin/auth', (req, res) => {
@@ -279,97 +283,140 @@ app.delete('/api/admin/auth', (req, res) => {
   return res.json({ success: true, message: "Logged out" });
 });
 
-// 8. ANALYTICS ENDPOINTS
+// 8. ANALYTICS (first-party and privacy-friendly: no cookies, no IP addresses stored)
+const TRACK_SKIP = /^\/(api|admin)(\/|$)/;
+const clip = (value, max = 80) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+
+function referrerHost(value) {
+  try {
+    return new URL(value).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
 app.post('/api/analytics/visit', async (req, res) => {
   try {
-    const { path: visitPath, fullUrl, referrer } = req.body;
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+    const body = req.body || {};
+    const visitPath = clip(typeof body.path === 'string' ? body.path.split(/[?#]/)[0] : '', 200);
+    const userAgent = req.get('user-agent') || '';
+    const deviceType = detectDeviceType(userAgent);
 
-    await recordVisit({
+    const skip =
+      !visitPath.startsWith('/') ||
+      TRACK_SKIP.test(visitPath) ||
+      /\.[a-z0-9]{2,5}$/i.test(visitPath) ||
+      deviceType === 'Bot';
+    if (skip) return res.status(204).end();
+
+    await connectToDatabase();
+    const now = new Date();
+    const day = now.toISOString().slice(0, 10);
+    const visitorId = visitorHash(req.ip, userAgent, day);
+
+    // Ignore a repeat of the same page by the same visitor within 3 seconds (reloads, double fires).
+    const repeat = await PageVisit.exists({
+      visitorId,
       path: visitPath,
-      fullUrl,
-      referrer,
-      userAgent: req.headers['user-agent'] || '',
-      ip: Array.isArray(clientIp) ? clientIp[0] : clientIp,
+      timestamp: { $gte: new Date(now.getTime() - 3000) },
     });
-
-    return res.json({ success: true });
-  } catch (err) {
-    return res.status(500).json({ success: false, error: err.message });
+    if (!repeat) {
+      const referrer = referrerHost(body.referrer);
+      await PageVisit.create({
+        path: visitPath,
+        referrer: referrer && referrer !== req.hostname ? referrer : '',
+        utmSource: clip(body.utm_source),
+        utmMedium: clip(body.utm_medium),
+        utmCampaign: clip(body.utm_campaign),
+        deviceType,
+        browser: detectBrowser(userAgent),
+        visitorId,
+        day,
+        timestamp: now,
+      });
+    }
+    return res.status(204).end();
+  } catch (error) {
+    console.error("POST /api/analytics/visit Error:", error.message);
+    return res.status(204).end(); // tracking must never break the page
   }
 });
 
-app.get('/api/admin/analytics', async (req, res) => {
+app.get('/api/admin/analytics', requireAdmin, async (req, res) => {
   try {
     await connectToDatabase();
+    const days = Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 365);
+    const dayMs = 24 * 60 * 60 * 1000;
+    const today = new Date().toISOString().slice(0, 10);
+    const sinceDay = new Date(Date.now() - (days - 1) * dayMs).toISOString().slice(0, 10);
+    const match = { $match: { day: { $gte: sinceDay } } };
+    const top = (field, limit = 8) => [
+      match,
+      { $group: { _id: field, views: { $sum: 1 } } },
+      { $sort: { views: -1 } },
+      { $limit: limit },
+    ];
 
-    const totalVisits = await PageVisit.countDocuments();
-    const uniqueVisitorsArray = await PageVisit.distinct('ip');
-    const uniqueVisitors = uniqueVisitorsArray.filter(Boolean).length || (totalVisits > 0 ? 1 : 0);
-
-    const past24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const todayVisits = await PageVisit.countDocuments({ timestamp: { $gte: past24h } });
-
-    // Top Pages
-    const topPagesAgg = await PageVisit.aggregate([
-      { $group: { _id: "$path", count: { $sum: 1 }, lastVisited: { $max: "$timestamp" } } },
-      { $sort: { count: -1 } },
-      { $limit: 15 }
+    const [daily, pages, sources, devices, browsers] = await Promise.all([
+      PageVisit.aggregate([
+        match,
+        { $group: { _id: '$day', views: { $sum: 1 }, visitors: { $addToSet: '$visitorId' } } },
+        { $project: { views: 1, visitors: { $size: '$visitors' } } },
+      ]),
+      PageVisit.aggregate(top('$path', 10)),
+      PageVisit.aggregate([
+        match,
+        {
+          $addFields: {
+            source: {
+              $cond: [{ $ne: ['$utmSource', ''] }, '$utmSource', { $cond: [{ $ne: ['$referrer', ''] }, '$referrer', 'Direct'] }],
+            },
+          },
+        },
+        { $group: { _id: '$source', views: { $sum: 1 } } },
+        { $sort: { views: -1 } },
+        { $limit: 8 },
+      ]),
+      PageVisit.aggregate(top('$deviceType', 4)),
+      PageVisit.aggregate(top('$browser', 6)),
     ]);
 
-    const topPages = topPagesAgg.map((item) => ({
-      path: item._id,
-      count: item.count,
-      percentage: totalVisits > 0 ? Math.round((item.count / totalVisits) * 100) : 0,
-      lastVisited: item.lastVisited,
-    }));
-
-    // Device breakdown
-    const deviceAgg = await PageVisit.aggregate([
-      { $group: { _id: "$deviceType", count: { $sum: 1 } } }
-    ]);
-    const deviceBreakdown = {
-      Desktop: 0,
-      Mobile: 0,
-      Tablet: 0,
-      Bot: 0,
-    };
-    deviceAgg.forEach((d) => {
-      if (d._id && deviceBreakdown.hasOwnProperty(d._id)) {
-        deviceBreakdown[d._id] = d.count;
-      }
+    // One entry per day in the range, zero-filled, so the chart has no gaps.
+    const byDay = new Map(daily.map((d) => [d._id, d]));
+    const series = Array.from({ length: days }, (_, i) => {
+      const date = new Date(Date.now() - (days - 1 - i) * dayMs).toISOString().slice(0, 10);
+      const entry = byDay.get(date);
+      return { date, views: entry ? entry.views : 0, visitors: entry ? entry.visitors : 0 };
     });
-
-    // Recent 25 visits
-    const recentVisits = await PageVisit.find({})
-      .sort({ timestamp: -1 })
-      .limit(25)
-      .select('path referrer deviceType browser ip timestamp');
 
     return res.json({
       success: true,
       data: {
-        totalVisits,
-        uniqueVisitors,
-        todayVisits,
-        topPages,
-        deviceBreakdown,
-        recentVisits,
+        days,
+        views: series.reduce((sum, d) => sum + d.views, 0),
+        // Visitor ids rotate daily, so this is the sum of each day's unique visitors.
+        visitors: series.reduce((sum, d) => sum + d.visitors, 0),
+        todayViews: (byDay.get(today) || { views: 0 }).views,
+        series,
+        topPages: pages.map((p) => ({ path: p._id, views: p.views })),
+        sources: sources.map((s) => ({ source: s._id, views: s.views })),
+        devices: Object.fromEntries(devices.map((d) => [d._id, d.views])),
+        browsers: browsers.map((b) => ({ name: b._id, views: b.views })),
       },
     });
   } catch (error) {
     console.error("GET /api/admin/analytics Error:", error);
-    return res.status(500).json({ success: false, error: error.message });
+    return res.status(500).json({ success: false, error: "Failed to load analytics" });
   }
 });
 
-app.delete('/api/admin/analytics', async (req, res) => {
+app.delete('/api/admin/analytics', requireAdmin, async (req, res) => {
   try {
     await connectToDatabase();
     await PageVisit.deleteMany({});
-    return res.json({ success: true, message: "Analytics data cleared successfully" });
+    return res.json({ success: true });
   } catch (error) {
-    return res.status(500).json({ success: false, error: error.message });
+    return res.status(500).json({ success: false, error: "Failed to clear analytics" });
   }
 });
 
