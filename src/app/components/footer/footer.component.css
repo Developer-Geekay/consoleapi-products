@@ -8,3 +8,5 @@
 .brand { display: inline-flex; align-items: center; gap: 10px; color: #e6edf6; text-decoration: none; font: 600 14px/1 'Space Grotesk', sans-serif; letter-spacing: 0; }
 .brand:hover { color: #5ee7ff; }
 .brand:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.brand { min-height: 44px; }

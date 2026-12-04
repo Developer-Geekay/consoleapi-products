@@ -60,3 +60,11 @@ h1 { margin: 10px 0 0; font: 600 24px/1.1 'Space Grotesk', sans-serif; letter-sp
   .col.list, .col.preview { max-width: none; }
   .actions { width: 100%; }
 }
+
+@media (max-width: 700px) {
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .actions .btn { width: 100%; }
+  .actions .seg, .actions .notice, .actions .dirty { grid-column: 1 / -1; }
+  .actions .seg button { flex: 1; min-height: 44px; }
+  .seg button { min-height: 44px; }
+}

@@ -27,3 +27,6 @@
 .sep { color: #3a4a63; }
 .grow { flex: 1; }
 @media (max-width: 700px) { .brand-name, .sep { display: none; } .bar-in { gap: 10px; padding: 0 16px; } }
+
+.brand { min-height: 44px; }
+.brand.small { padding: 10px; margin: 0 -4px 0 -10px; }

@@ -37,3 +37,9 @@ h1 { margin: 24px 0 0; font: 600 64px/1.04 'Space Grotesk', sans-serif; letter-s
   h1 { font-size: 40px; }
   .hero { padding-top: 40px; }
 }
+
+.btn { white-space: nowrap; justify-content: center; }
+@media (max-width: 700px) {
+  .actions { flex-direction: column; align-items: stretch; width: 100%; }
+  .actions .btn { width: 100%; }
+}

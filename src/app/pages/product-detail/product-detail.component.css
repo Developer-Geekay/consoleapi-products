@@ -17,8 +17,8 @@ a:hover { color: #fff; }
 }
 .btn.pri { color: #04121a; background: var(--ac); border: 1px solid var(--ac); }
 .btn.pri:hover { background: #fff; color: #04121a; }
-.btn.sec { color: #e6edf6; background: transparent; border: 1px solid #2f3d54; }
-.btn.sec:hover { border-color: var(--ac); color: var(--ac); }
+.btn.ghost { color: #e6edf6; background: transparent; border: 1px solid #2f3d54; }
+.btn.ghost:hover { border-color: var(--ac); color: var(--ac); }
 .btn.small { min-height: 40px; padding: 0 16px; }
 .btn.off { color: #8b98ad; border: 1px dashed #3a4a63; }
 .btn:focus-visible, .l:focus-visible, .crumb a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -26,7 +26,7 @@ a:hover { color: #fff; }
 /* Hero */
 .hero { padding-top: 28px; padding-bottom: 64px; }
 .crumb { font: 400 12px/1 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: #8b98ad; }
-.crumb a { color: #aab6c8; text-decoration: none; }
+.crumb a { display: inline-block; padding: 14px 0; margin: -14px 0; color: #aab6c8; text-decoration: none; }
 .crumb a:hover { color: #fff; }
 .sep { color: #3a4a63; margin: 0 6px; }
 .cur { color: #e6edf6; }
@@ -152,4 +152,11 @@ h1 { margin: 22px 0 0; font: 600 72px/1.02 'Space Grotesk', sans-serif; letter-s
   .hero-grid { margin-top: 24px; gap: 28px; }
   .actions { margin-top: 28px; }
   .fact { padding: 16px 18px; }
+}
+
+.btn { white-space: nowrap; justify-content: center; }
+.btn.small { min-height: 44px; }
+@media (max-width: 700px) {
+  .actions { flex-direction: column; align-items: stretch; width: 100%; }
+  .actions .btn { width: 100%; }
 }

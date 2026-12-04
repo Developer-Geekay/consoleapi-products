@@ -28,3 +28,5 @@
 .btn.ghost { color: #e6edf6; background: transparent; border: 1px solid #2f3d54; }
 .btn.ghost:hover { border-color: #5ee7ff; color: #5ee7ff; }
 .hint { margin: 8px 0 0; font: 400 12px/1.5 'Inter', sans-serif; color: #8b98ad; }
+
+.mini { width: 44px; }

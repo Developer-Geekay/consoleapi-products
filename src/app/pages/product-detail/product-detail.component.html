@@ -60,7 +60,7 @@
             <div class="actions">
               <ng-container *ngTemplateOutlet="cta; context: { variant: 'pri' }" />
               @if (sections().length) {
-                <a class="btn sec" [href]="'#' + sections()[0].id" (click)="go($event, sections()[0].id)">Browse {{ sections()[0].label.toLowerCase() }}</a>
+                <a class="btn ghost" [href]="'#' + sections()[0].id" (click)="go($event, sections()[0].id)">Browse {{ sections()[0].label.toLowerCase() }}</a>
               }
             </div>
           </div>
@@ -164,7 +164,7 @@
           </div>
           <div class="actions">
             <ng-container *ngTemplateOutlet="cta; context: { variant: 'pri' }" />
-            <a class="btn sec" routerLink="/">All products</a>
+            <a class="btn ghost" routerLink="/">All products</a>
           </div>
         </div>
       </section>
